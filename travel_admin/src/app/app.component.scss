@@ -1,0 +1,17 @@
+.global-progress-bar-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  pointer-events: none;
+
+  ::ng-deep .p-progressbar {
+    background: transparent !important;
+    border-radius: 0 !important;
+
+    .p-progressbar-value {
+      background: linear-gradient(90deg, #0d9488, #0f766e, #14b8a6) !important;
+    }
+  }
+}

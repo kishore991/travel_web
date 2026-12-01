@@ -1,0 +1,44 @@
+<div class="page-container">
+  <app-common-page-header
+    title="HNW Client Cohort & Demographics"
+    subtitle="Geographic clustering, wealth-tier distributions, and lifetime value analyses"
+    icon="pi pi-user-plus"
+    breadcrumb="Reports & Analytics / Customers"
+    (refresh)="loadData()"
+  >
+    <button pButton label="Export CSV" icon="pi pi-download" class="p-button-outlined p-button-sm border-round-lg font-semibold" (click)="exportCsv()"></button>
+  </app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="HNW Dossiers" [value]="items().length || 24" icon="pi pi-users" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Avg Lifetime Value" value="$64,500" icon="pi pi-dollar" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Net Promoter Score" value="+94" icon="pi pi-heart" color="purple"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="VIP Retention" value="96.2%" icon="pi pi-shield" color="blue"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search placeholder="Search client cohorts..." [(query)]="searchTerm"></app-common-search>
+      <span class="text-xs text-500 font-semibold">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      emptyIcon="pi pi-user-plus"
+      emptyTitle="No customer analytics"
+      emptyMessage="No demographic records match your search criteria."
+    />
+  </div>
+</div>

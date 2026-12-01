@@ -1,0 +1,85 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Dispatch Operational Alert</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-1">
+    <div class="modal_body">
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Alert Headline <span class="required-star">*</span></label>
+        <input type="text" formControlName="title" minlength="4" maxlength="150" pInputText [invalid]="isInvalid('title')" placeholder="e.g. System Protocol Upgrade" class="w-full" />
+        @if (isInvalid('title')) {
+          @if (hasError('title', 'required')) {
+            <div class="app-form-error">Alert headline is required</div>
+          } @else if (hasError('title', 'minlength')) {
+            <div class="app-form-error">Headline must be at least 4 characters</div>
+          } @else if (hasError('title', 'maxlength')) {
+            <div class="app-form-error">Headline cannot exceed 150 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Classification Category <span class="required-star">*</span></label>
+          <p-select formControlName="category" [options]="['Operational Update', 'VIP Escalation', 'Security Protocol', 'System Maintenance']" placeholder="Select Category" [invalid]="isInvalid('category')" styleClass="w-full"></p-select>
+          @if (isInvalid('category')) {
+            <div class="app-form-error">Category is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Notification Type <span class="required-star">*</span></label>
+          <p-select formControlName="type" [options]="['alert', 'system', 'security', 'booking', 'operational']" placeholder="Select Type" [invalid]="isInvalid('type')" styleClass="w-full"></p-select>
+          @if (isInvalid('type')) {
+            <div class="app-form-error">Type is required</div>
+          }
+        </div>
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Urgency Severity <span class="required-star">*</span></label>
+          <p-select formControlName="severity" [options]="['Normal', 'Low', 'High', 'Critical']" placeholder="Select Severity" [invalid]="isInvalid('severity')" styleClass="w-full"></p-select>
+          @if (isInvalid('severity')) {
+            <div class="app-form-error">Severity is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Target Audience Directorate <span class="required-star">*</span></label>
+          <input type="text" formControlName="target" minlength="3" maxlength="100" pInputText [invalid]="isInvalid('target')" placeholder="e.g. All Operations Directorate" class="w-full" />
+          @if (isInvalid('target')) {
+            @if (hasError('target', 'required')) {
+              <div class="app-form-error">Target audience is required</div>
+            } @else if (hasError('target', 'minlength')) {
+              <div class="app-form-error">Target audience must be at least 3 characters</div>
+            } @else if (hasError('target', 'maxlength')) {
+              <div class="app-form-error">Target audience cannot exceed 100 characters</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="app-form-group mb-2">
+        <label class="app-form-label">Alert Content Narrative <span class="required-star">*</span></label>
+        <textarea formControlName="description" minlength="10" maxlength="1000" pInputText rows="4" [invalid]="isInvalid('description')" placeholder="Draft urgent operational communication (min 10 characters)..." class="w-full"></textarea>
+        @if (isInvalid('description')) {
+          @if (hasError('description', 'required')) {
+            <div class="app-form-error">Narrative description is required</div>
+          } @else if (hasError('description', 'minlength')) {
+            <div class="app-form-error">Description must be at least 10 characters</div>
+          } @else if (hasError('description', 'maxlength')) {
+            <div class="app-form-error">Description cannot exceed 1,000 characters</div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onCancel()"></button>
+      <button pButton type="submit" label="Dispatch Alert" icon="pi pi-send" [loading]="saving()" class="p-button-primary p-button-sm border-round-lg font-semibold"></button>
+    </div>
+  </form>
+</div>

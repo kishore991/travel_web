@@ -1,0 +1,17 @@
+.reviews-admin-page {
+  .search-input-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+
+    i {
+      position: absolute;
+      left: 0.75rem;
+      color: #94a3b8;
+    }
+
+    input {
+      padding-left: 2.25rem !important;
+    }
+  }
+}

@@ -1,0 +1,61 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Reply to Concierge Inquiry</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (inquiry; as inq) {
+    <div class="modal_body">
+      <div class="p-3 border-round-lg surface-100 mb-3 text-sm">
+        <div class="flex align-items-center justify-content-between mb-1">
+          <strong class="text-900">{{ inq.customer }}</strong>
+          <span class="text-xs font-mono text-500 font-bold">#{{ inq.id }}</span>
+        </div>
+        <div class="text-xs font-semibold text-teal-800 mb-2">{{ inq.category }} • {{ inq.date }}</div>
+        <p class="text-xs text-700 m-0 line-height-3 italic">"{{ inq.name }}"</p>
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label block text-xs font-bold text-900 mb-1">
+          Official Concierge Response <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          pInputText
+          rows="4"
+          [(ngModel)]="replyText"
+          minlength="5"
+          maxlength="1000"
+          [invalid]="isInvalid"
+          placeholder="Type official reply or resolution sent to guest..."
+          class="w-full text-xs"
+        ></textarea>
+        @if (isInvalid) {
+          <div class="app-field-error">
+            @if (isRequired) { <span>Response message is required.</span> }
+            @if (isTooShort) { <span>Response must be at least 5 characters.</span> }
+            @if (isTooLong) { <span>Response cannot exceed 1000 characters.</span> }
+          </div>
+        }
+      </div>
+
+      <div class="app-form-group mb-2">
+        <label class="app-form-label block text-xs font-bold text-900 mb-1">Update Ticket Resolution Status</label>
+        <p-select
+          [options]="statusOptions"
+          [(ngModel)]="newStatus"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+          [appendTo]="'body'"
+        ></p-select>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Cancel" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onCancel()"></button>
+      <button pButton label="Dispatch Concierge Reply" icon="pi pi-send" class="p-button-teal p-button-sm border-round-lg font-semibold" (click)="onSave()"></button>
+    </div>
+  }
+</div>

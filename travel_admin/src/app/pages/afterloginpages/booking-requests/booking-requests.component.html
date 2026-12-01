@@ -1,0 +1,75 @@
+<div class="page-container">
+  <app-common-page-header
+    title="Custom Booking Requests"
+    subtitle="Review, approve, or adjust tailored bespoke itinerary applications"
+    icon="pi pi-inbox"
+    breadcrumb="Booking Management / Booking Requests"
+    [loading]="loading()"
+    (refresh)="loadData()"
+  >
+    <button pButton label="New Request" icon="pi pi-plus" class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1" (click)="openNewRequest()"></button>
+  </app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Pending Inquiries" [value]="pendingCount()" icon="pi pi-inbox" color="amber"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Approved Expeditions" [value]="approvedCount()" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Estimated Value" [value]="totalEstimatedValue()" icon="pi pi-dollar" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Total Requests" [value]="items().length" icon="pi pi-list" color="blue"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search placeholder="Search requests..." [(query)]="searchTerm"></app-common-search>
+      <span class="text-xs text-500 font-semibold">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      [loading]="loading()"
+      actionColWidth="110px"
+    >
+      <ng-template appTableCol="actions" let-item>
+        <div class="flex align-items-center justify-content-center gap-1">
+          <button
+            pButton
+            icon="pi pi-check"
+            class="p-button-text p-button-rounded p-button-sm text-green-600 hover:surface-100"
+            [pTooltip]="item.status === 'Approved' ? 'Already Approved' : 'Approve Request'"
+            tooltipPosition="top"
+            [disabled]="item.status === 'Approved'"
+            (click)="approveRequest(item)"
+          ></button>
+          <button
+            pButton
+            icon="pi pi-times"
+            class="p-button-text p-button-rounded p-button-sm text-red-600 hover:surface-100"
+            [pTooltip]="item.status === 'Declined' ? 'Already Declined' : 'Decline Request'"
+            tooltipPosition="top"
+            [disabled]="item.status === 'Declined'"
+            (click)="declineRequest(item)"
+          ></button>
+        </div>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="flex flex-column align-items-center justify-content-center py-4">
+          <i class="pi pi-inbox text-5xl text-300 mb-3"></i>
+          <h3 class="text-base font-bold text-700 m-0">No booking requests</h3>
+          <p class="text-xs text-400 mt-1 mb-3">All bespoke itinerary inquiries have been reviewed.</p>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>

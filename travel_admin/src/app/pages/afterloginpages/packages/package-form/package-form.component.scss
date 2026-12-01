@@ -1,0 +1,14 @@
+.package-form-page {
+  padding: 0;
+
+  .app-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .app-form-label {
+      font-size: 0.85rem;
+      color: var(--text-color, #334155);
+    }
+  }
+}

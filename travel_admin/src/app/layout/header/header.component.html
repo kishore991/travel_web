@@ -1,0 +1,223 @@
+<header class="admin-header surface-card border-bottom-1 border-200 px-4 py-2 flex align-items-center justify-content-between">
+  <div class="header-left flex align-items-center gap-3 md:hidden flex">
+    <button
+      type="button"
+      class="mobile-toggle-btn md:hidden flex align-items-center justify-content-center"
+      (click)="toggleMobileSidebar.emit()"
+      title="Toggle Sidebar">
+      <i class="pi pi-bars text-lg text-700"></i>
+    </button>
+  </div>
+
+  <div class="header-center hidden lg:block relative" #searchContainer>
+    <form (ngSubmit)="onGlobalSearch()" class="global-search-form relative">
+      <i class="pi pi-search search-icon text-400 absolute"></i>
+      <input
+        #searchInput
+        type="text"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+        (focus)="onSearchFocus()"
+        placeholder="Global travel search (tours, bookings, clients, pages...)"
+        class="search-input w-24rem pl-5 pr-5 py-2 border-round-xl border-1 border-300 text-xs font-medium surface-50 transition-colors"
+        autocomplete="off"
+        />
+      @if (searchQuery()) {
+        <button
+          type="button"
+          (click)="clearSearch()"
+          class="clear-search-btn absolute flex align-items-center justify-content-center text-400 hover:text-700 cursor-pointer border-none bg-transparent"
+          title="Clear search">
+          <i class="pi pi-times text-xs"></i>
+        </button>
+      } @else {
+        <span class="search-shortcut absolute text-xs text-400 font-mono">⌘K</span>
+      }
+    </form>
+
+    @if (searchDropdownOpen() && searchQuery().trim()) {
+      <div class="search-results-dropdown surface-card border-1 border-200 border-round-xl shadow-4 absolute left-0 mt-2 z-5 overflow-hidden">
+        <div class="px-3 py-2 bg-slate-50 border-bottom-1 border-200 flex align-items-center justify-content-between">
+          <span class="text-xs font-bold text-600 uppercase tracking-wider">
+            Results ({{ searchResults().length }})
+          </span>
+          <span class="text-xs text-400">Esc to close</span>
+        </div>
+
+        <div class="search-results-list max-h-24rem overflow-y-auto">
+          @if (searchResults().length === 0) {
+            <div class="p-4 text-center">
+              <i class="pi pi-search text-3xl text-300 mb-2 block"></i>
+              <p class="text-xs font-medium text-700 mb-1">No matching results found for "{{ searchQuery() }}"</p>
+              <p class="text-xs text-400 m-0">Try searching for pages like "Hotels", "Coupons" or destinations like "Paris", "Tokyo"</p>
+            </div>
+          } @else {
+            @for (item of searchResults(); track item.id) {
+              <div
+                class="search-result-row p-2 px-3 border-bottom-1 border-100 flex align-items-center justify-content-between hover:surface-50 cursor-pointer transition-colors"
+                (click)="selectResult(item)">
+                <div class="flex align-items-center gap-3 overflow-hidden">
+                  <div class="result-icon-circle flex align-items-center justify-content-center flex-shrink-0 w-2rem h-2rem border-round-lg {{ item.iconBg }}">
+                    <i [class]="item.icon + ' text-sm'"></i>
+                  </div>
+                  <div class="overflow-hidden">
+                    <div class="flex align-items-center gap-2">
+                      <span class="text-xs font-bold text-900 truncate">{{ item.title }}</span>
+                      <span class="category-pill text-xs px-2 py-0 border-round text-500 surface-100 font-medium">{{ item.category }}</span>
+                    </div>
+                    <p class="text-xs text-500 m-0 truncate">{{ item.subtitle }}</p>
+                  </div>
+                </div>
+                <div class="flex align-items-center gap-2 flex-shrink-0 ml-2">
+                  @if (item.badge) {
+                    <span class="text-xs px-2 py-0 border-round font-semibold" [ngClass]="item.badgeClass || 'bg-slate-100 text-slate-700'">
+                      {{ item.badge }}
+                    </span>
+                  }
+                  <i class="pi pi-arrow-right text-xs text-400"></i>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (searchResults().length > 0) {
+          <div class="p-2 bg-slate-50 border-top-1 border-200 text-center">
+            <span class="text-xs text-500">Press <kbd class="px-1 py-0 surface-200 border-round text-xs font-mono">↵ Enter</kbd> to open top result</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="header-right flex align-items-center gap-3">
+    <div class="notification-wrapper relative">
+      <button
+        type="button"
+        class="icon-action-btn flex align-items-center justify-content-center relative cursor-pointer"
+        (click)="toggleNotifications($event)"
+        [class.active]="notificationDropdownOpen()"
+        title="Notifications"
+        aria-label="Notifications">
+        <i class="pi pi-bell text-lg text-700"></i>
+        @if (unreadCount() > 0) {
+          <span class="badge-dot animate-pulse"></span>
+        }
+      </button>
+
+      @if (notificationDropdownOpen()) {
+        <div
+          class="notification-panel surface-card shadow-4 border-round-xl border-1 border-200 p-0 absolute right-0 mt-2 z-5"
+          (click)="$event.stopPropagation()">
+          <div class="p-3 border-bottom-1 border-200 flex align-items-center justify-content-between surface-50 border-round-top-xl">
+            <div class="flex align-items-center gap-2">
+              <span class="font-bold text-sm text-900">Notifications</span>
+              <span class="text-xs bg-teal-100 text-teal-800 font-bold px-2 py-0 border-round-sm">
+                {{ unreadCount() }} new
+              </span>
+            </div>
+            <button
+              type="button"
+              class="text-xs text-teal-700 font-semibold hover:underline bg-transparent border-none cursor-pointer"
+              (click)="markAllAsRead()">
+              Mark all read
+            </button>
+          </div>
+          <div class="notification-list max-h-20rem overflow-y-auto">
+            @for (n of notifications(); track n.id) {
+              <div
+                class="notification-item p-3 border-bottom-1 border-100 flex align-items-start gap-3 hover:surface-50 cursor-pointer transition-colors"
+                [class.bg-teal-50-alpha]="n.unread"
+                (click)="onNotificationClick(n)">
+                <div class="notif-icon-circle flex align-items-center justify-content-center flex-shrink-0" [ngClass]="'notif-' + n.color">
+                  <i [class]="n.icon + ' text-sm'"></i>
+                </div>
+                <div class="flex-1 overflow-hidden">
+                  <div class="flex justify-content-between align-items-center mb-1">
+                    <span class="text-xs font-bold text-900 truncate">{{ n.title }}</span>
+                    <span class="text-xs text-400">{{ n.date }}</span>
+                  </div>
+                  <p class="text-xs text-600 m-0 line-height-2">{{ n.description }}</p>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="p-2 text-center border-top-1 border-100 surface-50 border-round-bottom-xl">
+            <a
+              (click)="navigateTo('/admin/notifications')"
+              class="text-xs font-bold text-teal-700 hover:underline no-underline block py-1 cursor-pointer">
+              View all administrative alerts →
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="hidden sm:block h-2rem border-left-1 border-200"></div>
+
+    <div class="profile-wrapper relative">
+      <button
+        type="button"
+        class="profile-trigger-btn flex align-items-center gap-2 px-2 py-1 border-round-3xl hover:surface-100 transition-colors border-none bg-transparent cursor-pointer"
+        (click)="toggleProfile($event)"
+        [class.active]="profileDropdownOpen()"
+        aria-label="User Profile">
+        <div class="avatar-container relative flex align-items-center justify-content-center">
+          <img
+            [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'"
+            [alt]="currentUser()?.name || 'Administrator'"
+            class="w-2rem h-2rem border-circle object-cover shadow-1"
+            />
+          <span class="avatar-status-dot"></span>
+        </div>
+        <div class="text-left hidden md:block">
+          <span class="text-xs font-bold text-900 block line-height-1">{{ currentUser()?.name || 'Alexander Wright' }}</span>
+          <span class="text-xs text-500 font-medium block">{{ currentUser()?.role || 'Super Admin' }}</span>
+        </div>
+        <i
+          class="pi pi-chevron-down text-xs text-600 ml-1 transition-transform transition-duration-200"
+          [class.rotate-180]="profileDropdownOpen()"></i>
+      </button>
+
+      @if (profileDropdownOpen()) {
+        <div
+          class="profile-dropdown surface-card shadow-4 border-round-xl border-1 border-200 p-2 absolute right-0 mt-2 z-5 w-15rem"
+          (click)="$event.stopPropagation()">
+          <div class="px-3 py-2 border-bottom-1 border-200 mb-1">
+            <span class="text-xs font-bold text-900 block">{{ currentUser()?.name || 'Alexander Wright' }}</span>
+            <span class="text-xs text-500 block">{{ currentUser()?.email || 'admin@voyagecraft.com' }}</span>
+            <span class="mt-1 inline-block text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0 border-round">
+              {{ currentUser()?.role || 'Super Admin' }}
+            </span>
+          </div>
+          <a
+            (click)="navigateTo('/admin/profile')"
+            class="menu-item flex align-items-center gap-2 px-3 py-2 border-round-lg text-700 hover:text-900 hover:surface-100 no-underline text-xs font-medium transition-colors cursor-pointer">
+            <i class="pi pi-user text-sm text-teal-700"></i>
+            <span>My Profile</span>
+          </a>
+          <a
+            (click)="navigateTo('/admin/settings')"
+            class="menu-item flex align-items-center gap-2 px-3 py-2 border-round-lg text-700 hover:text-900 hover:surface-100 no-underline text-xs font-medium transition-colors cursor-pointer">
+            <i class="pi pi-cog text-sm text-teal-700"></i>
+            <span>Account Settings</span>
+          </a>
+          <a 
+            (click)="navigateTo('/admin/admin-users')"
+            class="menu-item flex align-items-center gap-2 px-3 py-2 border-round-lg text-700 hover:text-900 hover:surface-100 no-underline text-xs font-medium transition-colors cursor-pointer">
+            <i class="pi pi-shield text-sm text-teal-700"></i>
+            <span>Security & Roles</span>
+          </a>
+          <div class="border-top-1 border-200 my-1"></div>
+          <button
+            type="button"
+            (click)="confirmLogout()"
+            class="menu-item w-full flex align-items-center gap-2 px-3 py-2 border-round-lg text-red-600 hover:bg-red-50 text-xs font-bold transition-colors border-none bg-transparent cursor-pointer text-left">
+            <i class="pi pi-sign-out text-sm text-red-600"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

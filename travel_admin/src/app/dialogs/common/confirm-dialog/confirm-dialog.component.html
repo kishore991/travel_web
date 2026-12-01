@@ -1,0 +1,45 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ header }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <div class="modal_body">
+    <div class="flex align-items-center gap-3">
+      <div
+        class="w-3rem h-3rem border-round-circle flex align-items-center justify-content-center flex-shrink-0"
+        [ngClass]="iconBgClass"
+      >
+        <i [class]="icon" class="text-xl"></i>
+      </div>
+      <div>
+        <h4 class="m-0 text-base font-bold text-900">{{ title }}</h4>
+        <p class="m-0 text-xs text-600 mt-1">
+          {{ message }}
+          @if (itemName) {
+            "<strong>{{ itemName }}</strong>"?
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal_footer">
+    <button
+      pButton
+      [label]="cancelLabel"
+      class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+      (click)="onCancel()"
+    ></button>
+    <button
+      pButton
+      [label]="confirmLabel"
+      [icon]="confirmIcon"
+      [class]="'p-button-' + confirmSeverity + ' p-button-sm border-round-lg font-semibold'"
+      [loading]="loading"
+      (click)="onConfirm()"
+    ></button>
+  </div>
+</div>

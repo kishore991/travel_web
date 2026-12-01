@@ -1,0 +1,51 @@
+<div class="categories-page">
+  <app-common-page-header
+    title="Tour Categories & Themes"
+    subtitle="Organize travel experiences into curated architectural, beach, cultural, and adventure classifications"
+    icon="pi pi-tags"
+    breadcrumb="Travel Management / Categories & Themes"
+    [loading]="loading()"
+    (refresh)="loadCategories()"
+  >
+    <button
+      pButton
+      label="New Category"
+      icon="pi pi-plus"
+      class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+      (click)="openCategoryDialog('add')"
+    ></button>
+  </app-common-page-header>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search
+        placeholder="Search categories, slugs..."
+        [(query)]="globalFilter"
+        (searchWord)="dt.filterGlobal($event, 'contains')"
+      ></app-common-search>
+      <div class="flex align-items-center gap-2 w-full sm:w-auto justify-content-end">
+        <span class="text-xs text-500 font-semibold">Total {{ categories().length }} Classifications</span>
+      </div>
+    </div>
+    {{globalFilter}}
+
+    <app-common-table
+      #dt
+      [dataSource]="categories()"
+      [displayedColumns]="categoryColumns"
+      [recordsLengthInput]="categories().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="6"
+      [action]="4"
+      actionMode="emit"
+      [loading]="loading()"
+      [globalFilterFields]="['name', 'slug', 'description']"
+      emptyIcon="pi pi-tags"
+      emptyTitle="No categories found"
+      emptyMessage="Create a new category to organize your tours."
+      actionColWidth="110px"
+      (editOutput)="openCategoryDialog('edit', $event)"
+      (deleteUserOutput)="deleteCategory($event)"
+    />
+  </div>
+</div>

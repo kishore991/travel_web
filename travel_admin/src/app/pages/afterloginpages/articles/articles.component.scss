@@ -1,0 +1,59 @@
+.articles-page {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.article-thumb-wrapper {
+  width: 100px;
+  height: 52px;
+  position: relative;
+  background-color: #f1f5f9;
+
+  img {
+    transition: transform 0.3s ease;
+  }
+
+  .thumb-hover-overlay {
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:hover {
+    img {
+      transform: scale(1.05);
+    }
+    .thumb-hover-overlay {
+      opacity: 1;
+    }
+  }
+}
+
+.preview-cover-wrapper {
+  position: relative;
+  background-color: #0b1320;
+
+  img {
+    filter: brightness(0.8);
+  }
+
+  .preview-cover-overlay {
+    background: linear-gradient(180deg, rgba(8, 18, 37, 0.2) 0%, rgba(8, 18, 37, 0.85) 100%);
+  }
+}
+
+.article-body-text {
+  white-space: pre-line;
+  line-height: 1.8;
+}
+

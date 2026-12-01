@@ -1,0 +1,16 @@
+.admin-wrapper {
+  background: #f1f5f9;
+  min-height: 100vh;
+}
+
+.main-content-layout {
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-area {
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}

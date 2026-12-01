@@ -1,0 +1,100 @@
+.admin-users-page {
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kpi-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.kpi-icon-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-btn {
+  background: transparent;
+  color: #64748b;
+
+  &:hover {
+    color: #0f172a;
+    background: #f8fafc;
+  }
+
+  &.active {
+    background: #0f766e;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
+  }
+}
+
+.role-badge {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+
+  &.role-role-1 {
+    background: #ccfbf1;
+    color: #0f766e;
+    border-color: #99f6e4;
+  }
+
+  &.role-role-2 {
+    background: #e0f2fe;
+    color: #0369a1;
+    border-color: #bae6fd;
+  }
+
+  &.role-role-3 {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fde68a;
+  }
+
+  &.role-role-4 {
+    background: #f3e8ff;
+    color: #7e22ce;
+    border-color: #e9d5ff;
+  }
+}
+
+.perm-pill {
+  background: #ffffff;
+  color: #0f766e;
+  border: 1px solid #ccfbf1;
+  font-family: monospace;
+}
+
+.perm-checkbox-item {
+  border: 1px solid transparent;
+
+  &:hover {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+  }
+
+  &.bg-teal-50 {
+    background: #f0fdfa !important;
+    border-color: #ccfbf1;
+  }
+}
+

@@ -1,0 +1,313 @@
+<div class="profile-page">
+  <!-- Page Header -->
+  <div class="page-header mb-4 flex flex-column sm:flex-row sm:align-items-center sm:justify-content-between gap-3">
+    <div>
+      <div class="flex align-items-center gap-2 text-xs text-500 mb-1 font-semibold">
+        <a routerLink="/admin/dashboard" class="hover:text-teal-700 flex align-items-center gap-1">
+          <i class="pi pi-home text-xs"></i> Dashboard
+        </a>
+        <span>/</span>
+        <span class="text-teal-800">Security & Account / Executive Profile</span>
+      </div>
+      <h1 class="text-2xl font-bold text-900 m-0 tracking-tight">Administrator Profile & Security</h1>
+      <p class="text-xs text-500 mt-1 mb-0">Manage executive dossier credentials, authentication credentials, and security keys</p>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="grid">
+    <!-- Left Column: User Card -->
+    <div class="col-12 lg:col-4">
+      <div class="surface-card p-4 border-round-xl border-1 border-100 shadow-1 text-center mb-4">
+        <div class="profile-avatar-wrapper relative inline-block mx-auto mb-3">
+          <img
+            [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'"
+            [alt]="currentUser()?.name"
+            class="w-7rem h-7rem border-round-circle object-cover shadow-2 border-2 border-teal-500"
+          />
+          <span class="status-indicator-dot absolute bottom-0 right-0 border-circle bg-emerald-500 border-2 border-white w-1rem h-1rem"></span>
+        </div>
+
+        <h2 class="text-xl font-bold text-900 m-0 mb-1">{{ currentUser()?.name || 'Alexander Wright' }}</h2>
+        <p class="text-xs text-500 font-mono m-0 mb-2">{{ currentUser()?.email }}</p>
+        <div class="flex justify-content-center gap-2 mb-4">
+          <span class="text-xs bg-teal-100 text-teal-800 font-bold px-3 py-1 border-round-3xl">
+            {{ currentUser()?.role || 'Super Administrator' }}
+          </span>
+          <span class="text-xs bg-surface-100 text-600 font-semibold px-2 py-1 border-round-md">
+            {{ currentUser()?.department || 'Executive Board' }}
+          </span>
+        </div>
+
+        <div class="border-top-1 border-100 pt-3 text-left">
+          <div class="flex justify-content-between py-2 border-bottom-1 border-50 text-xs">
+            <span class="text-500">Security Clearance</span>
+            <span class="font-bold text-teal-700">Tier-1 Full Access</span>
+          </div>
+          <div class="flex justify-content-between py-2 border-bottom-1 border-50 text-xs">
+            <span class="text-500">Last Authentication</span>
+            <span class="font-mono text-700">{{ currentUser()?.lastLogin || 'Today, 08:30 UTC' }}</span>
+          </div>
+          <div class="flex justify-content-between py-2 text-xs">
+            <span class="text-500">2FA Status</span>
+            <span class="font-bold text-emerald-600 flex align-items-center gap-1">
+              <i class="pi pi-check-circle text-xs"></i> Hardware Encrypted
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="surface-card p-2 border-round-xl border-1 border-100 shadow-1 flex flex-column gap-1">
+        <button
+          type="button"
+          class="tab-nav-btn text-left p-3 border-round-lg flex align-items-center gap-3 border-none bg-transparent cursor-pointer transition-colors"
+          [class.active]="activeTab() === 'profile'"
+          (click)="activeTab.set('profile')"
+        >
+          <i class="pi pi-user text-base text-teal-600"></i>
+          <div>
+            <span class="font-bold text-sm block">Personal Dossier</span>
+            <span class="text-xs text-500">Identity details, phone & avatar</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="tab-nav-btn text-left p-3 border-round-lg flex align-items-center gap-3 border-none bg-transparent cursor-pointer transition-colors"
+          [class.active]="activeTab() === 'password'"
+          (click)="activeTab.set('password')"
+        >
+          <i class="pi pi-key text-base text-teal-600"></i>
+          <div>
+            <span class="font-bold text-sm block">Change Password</span>
+            <span class="text-xs text-500">Update security passphrase</span>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="tab-nav-btn text-left p-3 border-round-lg flex align-items-center gap-3 border-none bg-transparent cursor-pointer transition-colors"
+          [class.active]="activeTab() === 'security'"
+          (click)="activeTab.set('security')"
+        >
+          <i class="pi pi-shield text-base text-teal-600"></i>
+          <div>
+            <span class="font-bold text-sm block">Session Security & 2FA</span>
+            <span class="text-xs text-500">Two-factor rules & active sessions</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Active Tab Content -->
+    <div class="col-12 lg:col-8">
+      <!-- Tab 1: Profile Form -->
+      <div [hidden]="activeTab() !== 'profile'" class="surface-card p-4 sm:p-5 border-round-xl border-1 border-100 shadow-1">
+        <div class="border-bottom-1 border-100 pb-3 mb-4">
+          <h3 class="text-lg font-bold text-900 m-0 mb-1">Executive Administrator Dossier</h3>
+          <p class="text-xs text-500 m-0">Update your public contact credentials and dispatch details</p>
+        </div>
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="grid">
+            <div class="col-12 sm:col-6 app-form-group">
+              <label class="app-form-label">Full Name <span class="required-star">*</span></label>
+              <input pInputText formControlName="name" class="w-full" minlength="2" maxlength="60" [invalid]="isInvalid(profileForm, 'name')" />
+              @if (isInvalid(profileForm, 'name')) {
+                <div class="app-field-error">
+                  @if (hasError(profileForm, 'name', 'required')) { <span>Full name is required.</span> }
+                  @if (hasError(profileForm, 'name', 'minlength')) { <span>Name must be at least 2 characters.</span> }
+                  @if (hasError(profileForm, 'name', 'maxlength')) { <span>Name cannot exceed 60 characters.</span> }
+                </div>
+              }
+            </div>
+
+            <div class="col-12 sm:col-6 app-form-group">
+              <label class="app-form-label">Official Email (Read-Only)</label>
+              <input pInputText formControlName="email" class="w-full surface-100" />
+            </div>
+
+            <div class="col-12 sm:col-6 app-form-group">
+              <label class="app-form-label">Direct Hotline Phone <span class="required-star">*</span></label>
+              <app-phone-input formControlName="phone"></app-phone-input>
+              @if (isInvalid(profileForm, 'phone')) {
+                <div class="app-field-error">
+                  @if (hasError(profileForm, 'phone', 'required')) { <span>Phone is required.</span> }
+                  @if (hasError(profileForm, 'phone', 'minlength')) { <span>Phone must be at least 7 characters.</span> }
+                  @if (hasError(profileForm, 'phone', 'maxlength')) { <span>Phone cannot exceed 25 characters.</span> }
+                </div>
+              }
+            </div>
+
+            <div class="col-12 sm:col-6 app-form-group">
+              <label class="app-form-label">Operations Department <span class="required-star">*</span></label>
+              <input pInputText formControlName="department" class="w-full" minlength="2" maxlength="80" [invalid]="isInvalid(profileForm, 'department')" />
+              @if (isInvalid(profileForm, 'department')) {
+                <div class="app-field-error">
+                  @if (hasError(profileForm, 'department', 'required')) { <span>Department is required.</span> }
+                  @if (hasError(profileForm, 'department', 'minlength')) { <span>Department must be at least 2 characters.</span> }
+                  @if (hasError(profileForm, 'department', 'maxlength')) { <span>Department cannot exceed 80 characters.</span> }
+                </div>
+              }
+            </div>
+
+            <div class="col-12 app-form-group">
+              <label class="app-form-label">Avatar Photography URL <span class="required-star">*</span></label>
+              <input pInputText formControlName="avatar" class="w-full" maxlength="500" [invalid]="isInvalid(profileForm, 'avatar')" />
+              @if (isInvalid(profileForm, 'avatar')) {
+                <div class="app-field-error">
+                  @if (hasError(profileForm, 'avatar', 'required')) { <span>Avatar URL is required.</span> }
+                  @if (hasError(profileForm, 'avatar', 'maxlength')) { <span>Avatar URL cannot exceed 500 characters.</span> }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="flex justify-content-end gap-2 pt-3 border-top-1 border-100 mt-4">
+            <button
+              type="submit"
+              pButton
+              label="Save Changes"
+              icon="pi pi-check"
+              class="p-button-primary p-button-sm border-round-lg font-semibold"
+              [loading]="saving()"
+            ></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Change Password Form -->
+      <div [hidden]="activeTab() !== 'password'" class="surface-card p-4 sm:p-5 border-round-xl border-1 border-100 shadow-1">
+        <div class="border-bottom-1 border-100 pb-3 mb-4">
+          <h3 class="text-lg font-bold text-900 m-0 mb-1">Update Security Key & Password</h3>
+          <p class="text-xs text-500 m-0">Ensure your administrative password contains at least 8 characters, symbols, and numerals</p>
+        </div>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+          <div class="app-form-group mb-3">
+            <label class="app-form-label">Current Master Password <span class="required-star">*</span></label>
+            <p-password
+              formControlName="currentPassword"
+              [feedback]="false"
+              [toggleMask]="true"
+              [maxLength]="64"
+              [invalid]="isInvalid(passwordForm, 'currentPassword')"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              placeholder="Enter current password"
+            ></p-password>
+            @if (isInvalid(passwordForm, 'currentPassword')) {
+              <div class="app-field-error">
+                @if (hasError(passwordForm, 'currentPassword', 'required')) { <span>Current password is required.</span> }
+                @if (hasError(passwordForm, 'currentPassword', 'minlength')) { <span>Password must be at least 6 characters.</span> }
+                @if (hasError(passwordForm, 'currentPassword', 'maxlength')) { <span>Password cannot exceed 64 characters.</span> }
+              </div>
+            }
+          </div>
+
+          <div class="app-form-group mb-3">
+            <label class="app-form-label">New Administrative Password <span class="required-star">*</span></label>
+            <p-password
+              formControlName="newPassword"
+              [toggleMask]="true"
+              [maxLength]="64"
+              [invalid]="isInvalid(passwordForm, 'newPassword')"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              placeholder="Create strong passphrase"
+            ></p-password>
+            @if (isInvalid(passwordForm, 'newPassword')) {
+              <div class="app-field-error">
+                @if (hasError(passwordForm, 'newPassword', 'required')) { <span>New password is required.</span> }
+                @if (hasError(passwordForm, 'newPassword', 'minlength')) { <span>Password must be at least 8 characters.</span> }
+                @if (hasError(passwordForm, 'newPassword', 'maxlength')) { <span>Password cannot exceed 64 characters.</span> }
+              </div>
+            }
+          </div>
+
+          <div class="app-form-group mb-4">
+            <label class="app-form-label">Confirm New Password <span class="required-star">*</span></label>
+            <p-password
+              formControlName="confirmPassword"
+              [feedback]="false"
+              [toggleMask]="true"
+              [maxLength]="64"
+              [invalid]="isInvalid(passwordForm, 'confirmPassword')"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+              placeholder="Re-type new password"
+            ></p-password>
+            @if (isInvalid(passwordForm, 'confirmPassword')) {
+              <div class="app-field-error">
+                @if (hasError(passwordForm, 'confirmPassword', 'required')) { <span>Confirm password is required.</span> }
+                @if (hasError(passwordForm, 'confirmPassword', 'minlength')) { <span>Password must be at least 8 characters.</span> }
+                @if (hasError(passwordForm, 'confirmPassword', 'maxlength')) { <span>Password cannot exceed 64 characters.</span> }
+              </div>
+            }
+          </div>
+
+          <div class="flex justify-content-end gap-2 pt-3 border-top-1 border-100">
+            <button
+              type="submit"
+              pButton
+              label="Update Password"
+              icon="pi pi-lock"
+              class="p-button-primary p-button-sm border-round-lg font-semibold"
+              [loading]="saving()"
+            ></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 3: Security & Sessions -->
+      <div [hidden]="activeTab() !== 'security'" class="surface-card p-4 sm:p-5 border-round-xl border-1 border-100 shadow-1">
+        <div class="border-bottom-1 border-100 pb-3 mb-4">
+          <h3 class="text-lg font-bold text-900 m-0 mb-1">Two-Factor Authentication & Devices</h3>
+          <p class="text-xs text-500 m-0">Monitor authorized executive devices and hardware security keys</p>
+        </div>
+
+        <div class="p-3 border-round-xl bg-teal-50 border-1 border-teal-200 flex align-items-center justify-content-between mb-4">
+          <div>
+            <span class="font-bold text-sm text-teal-900 block">Two-Factor Authentication (2FA)</span>
+            <span class="text-xs text-teal-700">Require an authenticator code (YubiKey / Google Authenticator) for sign-ins</span>
+          </div>
+          <button
+            pButton
+            [label]="twoFactorEnabled() ? 'Enabled' : 'Disabled'"
+            [icon]="twoFactorEnabled() ? 'pi pi-check' : 'pi pi-times'"
+            [class]="twoFactorEnabled() ? 'p-button-success p-button-sm border-round-lg' : 'p-button-secondary p-button-sm border-round-lg'"
+            (click)="toggle2FA()"
+          ></button>
+        </div>
+
+        <h4 class="text-sm font-bold text-900 mb-3 uppercase tracking-wider">Active Administrative Sessions</h4>
+        <div class="flex flex-column gap-2 mb-4">
+          @for (session of recentSessions; track session.device) {
+            <div class="p-3 border-round-lg border-1 border-100 flex align-items-center justify-content-between surface-50">
+              <div class="flex align-items-center gap-3">
+                <div class="w-2rem h-2rem border-round-circle bg-white border-1 border-200 flex align-items-center justify-content-center text-teal-700">
+                  <i class="pi pi-desktop text-sm"></i>
+                </div>
+                <div>
+                  <span class="text-xs font-bold text-900 block">{{ session.device }}</span>
+                  <span class="text-xs text-500">{{ session.location }} • IP {{ session.ip }}</span>
+                </div>
+              </div>
+              <div>
+                @if (session.isCurrent) {
+                  <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-1 border-round-sm">
+                    Current Device
+                  </span>
+                } @else {
+                  <span class="text-xs text-400 font-mono">{{ session.time }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

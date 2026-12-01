@@ -1,0 +1,48 @@
+<div class="page-container">
+  <app-common-page-header
+    title="Coupons & Privileged Vouchers"
+    subtitle="Create and monitor VIP promotional discount codes and high-tier partner incentives"
+    icon="pi pi-ticket"
+    breadcrumb="Business Management / Coupons"
+    (refresh)="loadData()"
+  >
+    <button pButton label="New Coupon" icon="pi pi-plus" class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1" (click)="openCouponDialog('add')"></button>
+  </app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Active Vouchers" [value]="activeVouchersCount()" icon="pi pi-ticket" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Redeemed Total" [value]="redeemedTotal()" icon="pi pi-check" color="blue"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Savings Granted" [value]="savingsGranted()" icon="pi pi-dollar" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Average Discount" [value]="averageDiscount()" icon="pi pi-percentage" color="amber"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search placeholder="Search coupons..." [(query)]="searchTerm"></app-common-search>
+      <span class="text-xs text-500 font-semibold">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      [action]="4"
+      actionMode="emit"
+      emptyIcon="pi pi-ticket"
+      emptyTitle="No coupons found"
+      emptyMessage="No promotional vouchers match your search criteria."
+      (editOutput)="openCouponDialog('edit', $event)"
+      (deleteUserOutput)="openDelete($event)"
+    />
+  </div>
+</div>

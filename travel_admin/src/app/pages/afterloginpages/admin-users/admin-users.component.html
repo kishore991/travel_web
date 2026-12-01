@@ -1,0 +1,215 @@
+<div class="admin-users-page">
+  <app-common-page-header
+    title="Admin Users & Dynamic Roles"
+    subtitle="Manage executive team access credentials and granular privilege matrices"
+    icon="pi pi-shield"
+    breadcrumb="System / Access Control"
+    [loading]="loading()"
+    (refresh)="loadAllData()"
+    refreshTooltip="Synchronize with API"
+  >
+    @if (activeTab() === 'users') {
+      <button
+        pButton
+        label="Add New Employee"
+        icon="pi pi-user-plus"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openUser('add')"
+      ></button>
+    } @else {
+      <button
+        pButton
+        label="New Custom Role"
+        icon="pi pi-plus"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openRoleDialog('add')"
+      ></button>
+    }
+  </app-common-page-header>
+
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Total Staff" [value]="totalUsers() + ' Admins'" icon="pi pi-users" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Active Accounts" [value]="activeUsersCount() + ' Active'" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Dynamic Roles" [value]="totalRoles() + ' Configured'" icon="pi pi-key" color="purple"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Granular Rights" [value]="allPermissions.length + ' Permissions'" icon="pi pi-lock" color="amber"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="tab-nav-wrapper flex align-items-center gap-2 mb-4 p-1 surface-card border-round-xl border-1 border-200 w-fit">
+    <button
+      type="button"
+      class="tab-btn flex align-items-center gap-2 px-4 py-2 border-round-lg font-semibold text-xs transition-colors border-none cursor-pointer"
+      [class.active]="activeTab() === 'users'"
+      (click)="activeTab.set('users')"
+      >
+      <i class="pi pi-users text-sm"></i>
+      <span>Staff Accounts ({{ totalUsers() }})</span>
+    </button>
+    <button
+      type="button"
+      class="tab-btn flex align-items-center gap-2 px-4 py-2 border-round-lg font-semibold text-xs transition-colors border-none cursor-pointer"
+      [class.active]="activeTab() === 'roles'"
+      (click)="activeTab.set('roles')"
+      >
+      <i class="pi pi-shield text-sm"></i>
+      <span>Roles & Permissions Matrix ({{ totalRoles() }})</span>
+    </button>
+  </div>
+
+  @if (activeTab() === 'users') {
+    <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+      <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+        <app-common-search
+          placeholder="Search staff name, email, department..."
+          styleClass="w-full sm:w-22rem"
+          [(query)]="globalFilter"
+          (search)="dtUsers.filterGlobal($event, 'contains')"
+        ></app-common-search>
+        <div class="flex align-items-center gap-2">
+          <span class="text-xs text-500 font-semibold">Total {{ adminUsers().length }} Administrative Personnel</span>
+        </div>
+      </div>
+
+      <app-common-table
+        #dtUsers
+        [dataSource]="adminUsers()"
+        [displayedColumns]="userColumns"
+        [recordsLengthInput]="adminUsers().length"
+        [currentPageInput]="1"
+        [pageSizeInput]="6"
+        [action]="4"
+        actionMode="emit"
+        [loading]="loading()"
+        [globalFilterFields]="['name', 'email', 'roleName', 'department']"
+        emptyIcon="pi pi-users"
+        emptyTitle="No admin staff found"
+        emptyMessage="Try adjusting your search criteria or invite a new administrator."
+        actionColWidth="120px"
+        (viewOutput)="viewUser($event)"
+        (editOutput)="openUser('edit', $event)"
+        (deleteUserOutput)="deleteUser($event)"
+      >
+        <ng-template appTableCol="administrator" let-u>
+          <div class="flex align-items-center gap-3">
+            <img [src]="u.avatar" [alt]="u.name" class="w-2rem h-2rem border-circle object-cover shadow-1" />
+            <div>
+              <span class="font-bold text-xs text-900 block">{{ u.name }}</span>
+              <span class="text-xs text-400">Created: {{ u.createdAt }}</span>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template appTableCol="email" let-u>
+          <span class="text-xs text-700 font-medium block">{{ u.email }}</span>
+          <span class="text-xs text-400">{{ u.phone }}</span>
+        </ng-template>
+
+        <ng-template appTableCol="roleName" let-u>
+          <span class="role-badge px-2 py-1 border-round-md text-xs font-bold" [ngClass]="'role-' + u.roleId">
+            {{ u.roleName }}
+          </span>
+        </ng-template>
+
+        <ng-template appTableCol="department" let-u>
+          <span class="text-xs text-600 font-medium">{{ u.department }}</span>
+        </ng-template>
+
+        <ng-template appTableCol="status" let-u>
+          <p-tag
+            [value]="u.status"
+            [severity]="u.status === 'Active' ? 'success' : 'danger'"
+            class="border-round-sm cursor-pointer"
+            (click)="toggleUserStatus(u)"
+            pTooltip="Click to toggle Active/Suspended"
+          ></p-tag>
+        </ng-template>
+
+        <ng-template appTableCol="lastLogin" let-u>
+          <span class="text-xs text-500 font-medium">
+            <i class="pi pi-clock text-xs mr-1 text-400"></i>{{ u.lastLogin }}
+          </span>
+        </ng-template>
+      </app-common-table>
+    </div>
+  }
+
+
+  @if (activeTab() === 'roles') {
+    <div class="grid">
+      @for (role of roles(); track role.id) {
+        <div class="col-12 lg:col-6 mb-4">
+          <div class="role-card surface-card p-4 border-round-xl border-1 border-200 shadow-sm h-full flex flex-column justify-content-between">
+            <div>
+              <!-- Card Header -->
+              <div class="flex align-items-center justify-content-between mb-2">
+                <div class="flex align-items-center gap-2">
+                  <h3 class="m-0 text-lg font-bold text-900">{{ role.name }}</h3>
+                  @if (role.isSystem) {
+                    <span class="text-xs bg-slate-100 text-slate-700 font-bold px-2 py-0 border-round">System Core</span>
+                  } @else {
+                    <span class="text-xs bg-teal-100 text-teal-800 font-bold px-2 py-0 border-round">Custom Role</span>
+                  }
+                </div>
+                <span class="text-xs font-bold px-2 py-1 border-round-md bg-teal-50 text-teal-800">
+                  <i class="pi pi-users text-xs mr-1"></i>{{ getUsersCountForRole(role.id) }} Assigned Staff
+                </span>
+              </div>
+
+              <p class="text-xs text-600 line-height-2 mb-3">{{ role.description }}</p>
+
+              <!-- Permissions Summary -->
+              <div class="permissions-box p-3 surface-50 border-round-lg border-1 border-100 mb-3">
+                <div class="flex align-items-center justify-content-between mb-2">
+                  <span class="text-xs font-bold text-700 uppercase tracking-wider">
+                    Granted Permissions ({{ role.permissions.length }})
+                  </span>
+                </div>
+                <div class="flex flex-wrap gap-1 max-h-10rem overflow-y-auto pr-1">
+                  @for (permKey of role.permissions; track permKey) {
+                    <span class="perm-pill text-xs font-semibold px-2 py-1 border-round-sm">
+                      {{ permKey }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="flex align-items-center justify-content-between pt-3 border-top-1 border-100">
+              <span class="text-xs text-400 font-mono">ID: {{ role.id }}</span>
+              <div class="flex align-items-center gap-2">
+                <button
+                  pButton
+                  label="Edit Role Permissions"
+                  icon="pi pi-cog"
+                  class="p-button-outlined p-button-sm p-button-secondary border-round-lg text-xs"
+                  (click)="openRoleDialog('edit', role)"
+                ></button>
+
+                @if (!role.isSystem) {
+                  <button
+                    pButton
+                    icon="pi pi-trash"
+                    class="p-button-danger p-button-outlined p-button-sm border-round-lg text-xs"
+                    (click)="deleteRole(role)"
+                    pTooltip="Delete Role"
+                  ></button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</div>
+

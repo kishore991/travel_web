@@ -1,0 +1,48 @@
+.module-page {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.stat-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+
+  &.theme-teal {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+  &.theme-green {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  &.theme-amber {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  &.theme-blue {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+}
+
+.search-input-wrapper {
+  .search-table-icon {
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+}

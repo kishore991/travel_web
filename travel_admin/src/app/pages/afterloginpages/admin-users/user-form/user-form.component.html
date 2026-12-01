@@ -1,0 +1,195 @@
+<div class="user-form-page">
+  <app-common-page-header
+    [title]="headerTitle()"
+    [subtitle]="headerSubtitle()"
+    icon="pi pi-user"
+    [breadcrumb]="headerBreadcrumb()"
+    [loading]="loading()"
+    (refresh)="isEditMode() && userId() ? loadExistingUser(userId()!) : null"
+  >
+    <div class="flex align-items-center gap-2">
+      <button
+        pButton
+        type="button"
+        label="Back to List"
+        icon="pi pi-arrow-left"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        (click)="goBack()"
+      ></button>
+      <button
+        pButton
+        type="button"
+        [label]="isEditMode() ? 'Save Changes' : 'Save Employee'"
+        icon="pi pi-check"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        [loading]="saving()"
+        (click)="onSubmit()"
+      ></button>
+    </div>
+  </app-common-page-header>
+
+  <div class="surface-card p-4 sm:p-5 border-round-xl shadow-1 border-1 border-100">
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+      <div class="grid mb-3">
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Full Name <span class="required-star text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="name"
+              minlength="2"
+              maxlength="60"
+              pInputText
+              [invalid]="isInvalid('name')"
+              placeholder="e.g. Elena Rostova"
+              class="w-full text-base"
+            />
+            @if (isInvalid('name')) {
+              @if (hasError('name', 'required')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Full name is required</div>
+              } @else if (hasError('name', 'minlength')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Full name must be at least 2 characters</div>
+              } @else if (hasError('name', 'maxlength')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Full name cannot exceed 60 characters</div>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Corporate Email <span class="required-star text-red-500">*</span></label>
+            <input
+              type="email"
+              formControlName="email"
+              maxlength="100"
+              pInputText
+              [invalid]="isInvalid('email')"
+              placeholder="elena@voyagecraft.com"
+              class="w-full text-base"
+            />
+            @if (isInvalid('email')) {
+              @if (hasError('email', 'required')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Corporate email is required</div>
+              } @else if (hasError('email', 'email')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Please enter a valid corporate email</div>
+              } @else if (hasError('email', 'maxlength')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Email cannot exceed 100 characters</div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Direct Phone <span class="required-star text-red-500">*</span></label>
+            <input
+              type="text"
+              formControlName="phone"
+              minlength="7"
+              maxlength="25"
+              pInputText
+              [invalid]="isInvalid('phone')"
+              placeholder="+1 (555) 234-5678"
+              class="w-full text-base"
+            />
+            @if (isInvalid('phone')) {
+              @if (hasError('phone', 'required')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Direct phone is required</div>
+              } @else if (hasError('phone', 'minlength')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Phone number must be at least 7 characters</div>
+              } @else if (hasError('phone', 'maxlength')) {
+                <div class="app-form-error text-xs text-red-500 mt-1">Phone number cannot exceed 25 characters</div>
+              }
+            }
+          </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Department <span class="required-star text-red-500">*</span></label>
+            <p-select
+              formControlName="department"
+              [options]="departmentOptions"
+              placeholder="Select Department"
+              [invalid]="isInvalid('department')"
+              styleClass="w-full"
+            ></p-select>
+            @if (isInvalid('department')) {
+              <div class="app-form-error text-xs text-red-500 mt-1">Department is required</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Assigned Role (Dynamic) <span class="required-star text-red-500">*</span></label>
+            <p-select
+              formControlName="roleId"
+              [options]="roles()"
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Select Role"
+              [invalid]="isInvalid('roleId')"
+              styleClass="w-full"
+            ></p-select>
+            @if (isInvalid('roleId')) {
+              <div class="app-form-error text-xs text-red-500 mt-1">Role selection is required</div>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 md:col-6">
+          <div class="app-form-group">
+            <label class="app-form-label font-semibold">Account Status <span class="required-star text-red-500">*</span></label>
+            <p-select
+              formControlName="status"
+              [options]="statusOptions"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Status"
+              [invalid]="isInvalid('status')"
+              styleClass="w-full"
+            ></p-select>
+            @if (isInvalid('status')) {
+              <div class="app-form-error text-xs text-red-500 mt-1">Status is required</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="app-form-group mb-5">
+        <label class="app-form-label font-semibold">Avatar Visual URL</label>
+        <input
+          type="text"
+          formControlName="avatar"
+          pInputText
+          placeholder="https://images.unsplash.com/..."
+          class="w-full text-base"
+        />
+      </div>
+
+      <div class="flex justify-content-end align-items-center gap-3 pt-3 border-top-1 border-200">
+        <button
+          type="button"
+          pButton
+          label="Cancel"
+          class="p-button-outlined p-button-secondary p-button-sm border-round-lg px-4"
+          (click)="goBack()"
+        ></button>
+        <button
+          type="submit"
+          pButton
+          [label]="isEditMode() ? 'Save Changes' : 'Save Employee'"
+          icon="pi pi-check"
+          class="p-button-primary p-button-sm border-round-lg font-semibold px-4 shadow-1"
+          [loading]="saving()"
+        ></button>
+      </div>
+    </form>
+  </div>
+</div>

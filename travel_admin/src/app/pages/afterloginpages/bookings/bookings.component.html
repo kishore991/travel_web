@@ -1,0 +1,221 @@
+<div class="bookings-admin-page p-4">
+  <!-- Page Header -->
+  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <div class="flex align-items-center gap-2 mb-1">
+        <a routerLink="/admin/dashboard" class="text-xs text-500 hover:text-teal-700 flex align-items-center gap-1 no-underline font-semibold">
+          <i class="pi pi-home text-xs"></i> Dashboard
+        </a>
+        <span class="text-xs text-400">•</span>
+        <span class="text-xs text-teal-800 font-bold uppercase tracking-wider">Booking Management</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold text-900 m-0">Bookings & Reservations Ledger</h1>
+      <p class="text-secondary text-sm m-0 mt-1">
+        Audit customer bookings, departure manifests, payment statuses, and bespoke concierge requests
+      </p>
+    </div>
+
+    <div class="flex align-items-center gap-2 flex-wrap">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-refresh"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg font-semibold"
+        (click)="loadBookings()"
+        [loading]="loading()"
+        pTooltip="Refresh Live Ledger"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="Create Reservation"
+        icon="pi pi-plus"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openBookingDialog('add')"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Metric Statistics Cards -->
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Total Reservations</span>
+          <span class="text-2xl font-bold text-900">{{ totalCount() }}</span>
+        </div>
+        <div class="stat-icon-box bg-teal-50 text-teal-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-calendar-check text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Confirmed Expeditions</span>
+          <div class="flex align-items-baseline gap-2">
+            <span class="text-2xl font-bold text-green-700">{{ confirmedCount() }}</span>
+            <span class="text-xs font-bold bg-green-50 text-green-700 px-2 py-0 border-round">Guaranteed</span>
+          </div>
+        </div>
+        <div class="stat-icon-box bg-green-50 text-green-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-check-circle text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Pending Triage</span>
+          <div class="flex align-items-baseline gap-2">
+            <span class="text-2xl font-bold text-amber-700">{{ pendingCount() }}</span>
+            @if (pendingCount() > 0) {
+              <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2 py-0 border-round">Requires Action</span>
+            }
+          </div>
+        </div>
+        <div class="stat-icon-box bg-amber-50 text-amber-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-inbox text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Settled Revenue</span>
+          <span class="text-2xl font-bold text-teal-800">${{ totalRevenue() | number }}</span>
+        </div>
+        <div class="stat-icon-box bg-teal-50 text-teal-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-wallet text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Container Card -->
+  <div class="surface-card border-round-2xl border-1 border-200 shadow-sm overflow-hidden">
+    <!-- Toolbar / Filters -->
+    <div class="p-3 border-bottom-1 border-200 flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 surface-50">
+      <div class="flex align-items-center gap-2 flex-1 max-w-25rem">
+        <app-common-search
+          placeholder="Search booking code, lead guest, expedition..."
+          styleClass="w-full"
+          [(query)]="globalFilter"
+          (search)="dt.filterGlobal($event, 'contains')"
+        ></app-common-search>
+      </div>
+
+      <div class="flex align-items-center gap-2 flex-wrap">
+        <!-- Booking Status Filter -->
+        <p-select
+          [options]="[{ label: 'All Booking States', value: 'All' }, ...statusOptions]"
+          [(ngModel)]="selectedStatus"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter Status"
+          styleClass="p-inputtext-sm w-12rem"
+        ></p-select>
+
+        <!-- Payment Status Filter -->
+        <p-select
+          [options]="[{ label: 'All Payment States', value: 'All' }, ...paymentStatusOptions]"
+          [(ngModel)]="selectedPaymentStatus"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter Payment"
+          styleClass="p-inputtext-sm w-12rem"
+        ></p-select>
+      </div>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="filteredBookings()"
+      [displayedColumns]="bookingColumns"
+      [recordsLengthInput]="filteredBookings().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      [action]="4"
+      actionMode="emit"
+      [loading]="loading()"
+      [globalFilterFields]="['bookingCode', 'customerName', 'customerEmail', 'packageTitle', 'destinationName', 'bookingStatus', 'paymentStatus']"
+      actionColWidth="7.5rem"
+      emptyIcon="pi pi-calendar-times"
+      emptyTitle="No Reservations Found"
+      emptyMessage="No customer bookings match the active filter criteria."
+      (rowClick)="viewDetails($event)"
+      (viewOutput)="viewDetails($event)"
+      (editOutput)="openBookingDialog('edit', $event)"
+      (deleteUserOutput)="confirmDelete($event)"
+    >
+      <ng-template appTableCol="bookingCode" let-b>
+        <span class="font-mono text-xs font-bold text-teal-800 bg-teal-50 px-2 py-1 border-round">
+          {{ b.bookingCode || b.id }}
+        </span>
+      </ng-template>
+
+      <ng-template appTableCol="customerName" let-b>
+        <div class="font-bold text-sm text-900">{{ b.customerName }}</div>
+        <div class="text-xs text-500">{{ b.customerEmail }}</div>
+        @if (b.customerPhone) {
+          <div class="text-xs text-400 mt-1"><i class="pi pi-phone text-xs mr-1"></i>{{ b.customerPhone }}</div>
+        }
+      </ng-template>
+
+      <ng-template appTableCol="packageTitle" let-b>
+        <div class="font-semibold text-sm text-800">{{ b.packageTitle }}</div>
+        <span class="text-xs text-teal-700 font-medium"><i class="pi pi-map-marker text-xs mr-1"></i>{{ b.destinationName }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="travelDate" let-b>
+        <span class="text-xs text-700 font-medium">{{ b.travelDate }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="party" let-b>
+        <span class="text-xs font-bold text-800 bg-surface-100 px-2 py-1 border-round">
+          {{ b.travelersCount }} {{ b.travelersCount > 1 ? 'Guests' : 'Guest' }}
+        </span>
+      </ng-template>
+
+      <ng-template appTableCol="totalAmount" let-b>
+        <span class="font-bold text-sm text-900">${{ b.totalAmount | number }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="paymentStatus" let-b>
+        <p-tag
+          [value]="b.paymentStatus"
+          [severity]="getPaymentStatusSeverity(b.paymentStatus)"
+          styleClass="text-xs font-semibold px-2 py-0 border-round-sm"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableCol="bookingStatus" let-b>
+        <p-tag
+          [value]="b.bookingStatus"
+          [severity]="getBookingStatusSeverity(b.bookingStatus)"
+          styleClass="text-xs uppercase font-bold px-2 py-0 border-round-sm"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="empty-state text-center py-4">
+          <i class="pi pi-calendar-times text-4xl text-300 mb-2"></i>
+          <h4 class="text-lg font-bold text-700 m-0">No Reservations Found</h4>
+          <p class="text-xs text-400 m-0 mt-1">No customer bookings match the active filter criteria.</p>
+          <button
+            pButton
+            type="button"
+            label="Register New Reservation"
+            icon="pi pi-plus"
+            class="p-button-sm p-button-outlined p-button-teal mt-3 font-semibold"
+            (click)="openBookingDialog('add')"
+          ></button>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+
+</div>

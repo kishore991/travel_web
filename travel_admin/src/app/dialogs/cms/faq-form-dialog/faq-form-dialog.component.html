@@ -1,0 +1,137 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (isEditMode ? 'Edit ' : 'New ') + 'Concierge FAQ' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-1">
+    <div class="modal_body">
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Inquiry Question <span class="required-star">*</span></label>
+        <input
+          type="text"
+          formControlName="question"
+          minlength="5"
+          maxlength="250"
+          pInputText
+          [invalid]="isInvalid('question')"
+          placeholder="e.g. What VIP services are included in bespoke expeditions?"
+          class="w-full"
+        />
+        @if (isInvalid('question')) {
+          @if (hasError('question', 'required')) {
+            <div class="app-form-error">Inquiry question is required</div>
+          } @else if (hasError('question', 'minlength')) {
+            <div class="app-form-error">Question must be at least 5 characters</div>
+          } @else if (hasError('question', 'maxlength')) {
+            <div class="app-form-error">Question cannot exceed 250 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Classification Category <span class="required-star">*</span></label>
+          <p-select
+            formControlName="category"
+            [options]="categoryOptions"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Select Category"
+            [invalid]="isInvalid('category')"
+            styleClass="w-full"
+          ></p-select>
+          @if (isInvalid('category')) {
+            <div class="app-form-error">Category is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Display Order Index <span class="required-star">*</span></label>
+          <input
+            type="number"
+            formControlName="order"
+            pInputText
+            min="1"
+            max="500"
+            [invalid]="isInvalid('order')"
+            class="w-full"
+          />
+          @if (isInvalid('order')) {
+            @if (hasError('order', 'required')) {
+              <div class="app-form-error">Valid display order is required</div>
+            } @else if (hasError('order', 'min')) {
+              <div class="app-form-error">Minimum order number is 1</div>
+            } @else if (hasError('order', 'max')) {
+              <div class="app-form-error">Maximum order number is 500</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Comprehensive Answer Copy <span class="required-star">*</span></label>
+        <textarea
+          formControlName="answer"
+          minlength="10"
+          maxlength="2000"
+          pInputText
+          rows="5"
+          [invalid]="isInvalid('answer')"
+          placeholder="Detailed editorial guidance and travel concierge answer..."
+          class="w-full"
+        ></textarea>
+        @if (isInvalid('answer')) {
+          @if (hasError('answer', 'required')) {
+            <div class="app-form-error">Answer copy is required</div>
+          } @else if (hasError('answer', 'minlength')) {
+            <div class="app-form-error">Answer copy must be at least 10 characters</div>
+          } @else if (hasError('answer', 'maxlength')) {
+            <div class="app-form-error">Answer copy cannot exceed 2,000 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-2">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Publication Status <span class="required-star">*</span></label>
+          <p-select
+            formControlName="status"
+            [options]="['Active', 'Inactive']"
+            placeholder="Select Status"
+            [invalid]="isInvalid('status')"
+            styleClass="w-full"
+          ></p-select>
+          @if (isInvalid('status')) {
+            <div class="app-form-error">Status is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-6 flex align-items-center pt-3">
+          <div class="p-3 border-round-lg surface-100 flex align-items-center justify-content-between w-full">
+            <span class="text-xs font-bold text-700">Flag as Popular FAQ</span>
+            <input type="checkbox" formControlName="popular" class="w-1rem h-1rem cursor-pointer" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        (click)="onCancel()"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        [label]="isEditMode ? 'Save Changes' : 'Create FAQ'"
+        icon="pi pi-check"
+        [loading]="saving()"
+        class="p-button-primary p-button-sm border-round-lg font-semibold"
+      ></button>
+    </div>
+  </form>
+</div>

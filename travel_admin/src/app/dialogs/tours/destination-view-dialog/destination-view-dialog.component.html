@@ -1,0 +1,24 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Destination Sanctuary Dossier</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (destination; as d) {
+    <div class="modal_body">
+      <img [src]="d.image" [alt]="d.name" class="w-full h-14rem object-cover border-round-xl mb-3 shadow-1" />
+      <div class="flex align-items-center justify-content-between mb-2">
+        <h3 class="m-0 text-xl font-bold text-900">{{ d.name }}</h3>
+        <span class="text-base font-bold text-teal-800">&#36;{{ d.startingPrice | number }}</span>
+      </div>
+      <span class="text-xs text-500 block mb-3">{{ d.country }} • {{ d.region }} • {{ d.category }}</span>
+      <p class="text-xs text-700 line-height-3 surface-50 p-3 border-round-lg border-1 border-200 m-0 mb-3">{{ d.description }}</p>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Close Dossier" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onClose()"></button>
+    </div>
+  }
+</div>

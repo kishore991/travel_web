@@ -1,0 +1,197 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (isEditMode ? 'Edit ' : 'New ') + 'Hero Banner Slide' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-1">
+    <div class="modal_body">
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Headline Title <span class="required-star">*</span></label>
+        <input
+          type="text"
+          formControlName="title"
+          minlength="3"
+          maxlength="120"
+          pInputText
+          [invalid]="isInvalid('title')"
+          placeholder="e.g. Exclusive Private Jet Charters & Caldera Sanctuaries"
+          class="w-full"
+        />
+        @if (isInvalid('title')) {
+          @if (hasError('title', 'required')) {
+            <div class="app-form-error">Headline title is required</div>
+          } @else if (hasError('title', 'minlength')) {
+            <div class="app-form-error">Headline title must be at least 3 characters</div>
+          } @else if (hasError('title', 'maxlength')) {
+            <div class="app-form-error">Headline title cannot exceed 120 characters</div>
+          }
+        }
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Subtitle / Narrative Excerpt <span class="required-star">*</span></label>
+        <textarea
+          formControlName="subtitle"
+          minlength="5"
+          maxlength="250"
+          pInputText
+          rows="2"
+          [invalid]="isInvalid('subtitle')"
+          placeholder="Captivating subheader describing this luxury campaign..."
+          class="w-full"
+        ></textarea>
+        @if (isInvalid('subtitle')) {
+          @if (hasError('subtitle', 'required')) {
+            <div class="app-form-error">Subtitle is required</div>
+          } @else if (hasError('subtitle', 'minlength')) {
+            <div class="app-form-error">Subtitle must be at least 5 characters</div>
+          } @else if (hasError('subtitle', 'maxlength')) {
+            <div class="app-form-error">Subtitle cannot exceed 250 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Floating Tag Badge <span class="required-star">*</span></label>
+          <input
+            type="text"
+            formControlName="badge"
+            minlength="2"
+            maxlength="60"
+            pInputText
+            [invalid]="isInvalid('badge')"
+            placeholder="e.g. Curated Spring 2026"
+            class="w-full"
+          />
+          @if (isInvalid('badge')) {
+            @if (hasError('badge', 'required')) {
+              <div class="app-form-error">Tag badge is required</div>
+            } @else if (hasError('badge', 'minlength')) {
+              <div class="app-form-error">Tag badge must be at least 2 characters</div>
+            } @else if (hasError('badge', 'maxlength')) {
+              <div class="app-form-error">Tag badge cannot exceed 60 characters</div>
+            }
+          }
+        </div>
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Slide Display Order <span class="required-star">*</span></label>
+          <input
+            type="number"
+            formControlName="order"
+            pInputText
+            min="1"
+            max="100"
+            [invalid]="isInvalid('order')"
+            class="w-full"
+          />
+          @if (isInvalid('order')) {
+            @if (hasError('order', 'required')) {
+              <div class="app-form-error">Valid display order is required</div>
+            } @else if (hasError('order', 'min')) {
+              <div class="app-form-error">Minimum order number is 1</div>
+            } @else if (hasError('order', 'max')) {
+              <div class="app-form-error">Maximum order number is 100</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Hero Cover Visual URL <span class="required-star">*</span></label>
+        <input
+          type="text"
+          formControlName="imageUrl"
+          maxlength="500"
+          pInputText
+          [invalid]="isInvalid('imageUrl')"
+          placeholder="https://images.unsplash.com/..."
+          class="w-full"
+        />
+        @if (isInvalid('imageUrl')) {
+          <div class="app-form-error">Hero cover visual URL is required</div>
+        }
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Button CTA Text <span class="required-star">*</span></label>
+          <input
+            type="text"
+            formControlName="ctaText"
+            minlength="2"
+            maxlength="40"
+            pInputText
+            [invalid]="isInvalid('ctaText')"
+            placeholder="e.g. Reserve Private Journey"
+            class="w-full"
+          />
+          @if (isInvalid('ctaText')) {
+            @if (hasError('ctaText', 'required')) {
+              <div class="app-form-error">Button CTA text is required</div>
+            } @else if (hasError('ctaText', 'minlength')) {
+              <div class="app-form-error">CTA text must be at least 2 characters</div>
+            } @else if (hasError('ctaText', 'maxlength')) {
+              <div class="app-form-error">CTA text cannot exceed 40 characters</div>
+            }
+          }
+        </div>
+        <div class="col-12 sm:col-6 app-form-group">
+          <label class="app-form-label">Button Target Route <span class="required-star">*</span></label>
+          <input
+            type="text"
+            formControlName="ctaLink"
+            minlength="1"
+            maxlength="200"
+            pInputText
+            [invalid]="isInvalid('ctaLink')"
+            placeholder="e.g. /packages or /destinations"
+            class="w-full"
+          />
+          @if (isInvalid('ctaLink')) {
+            @if (hasError('ctaLink', 'required')) {
+              <div class="app-form-error">Target route link is required</div>
+            } @else if (hasError('ctaLink', 'maxlength')) {
+              <div class="app-form-error">Target route link cannot exceed 200 characters</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="app-form-group mb-2">
+        <label class="app-form-label">Slide Status <span class="required-star">*</span></label>
+        <p-select
+          formControlName="status"
+          [options]="['Active', 'Inactive']"
+          placeholder="Select Status"
+          [invalid]="isInvalid('status')"
+          styleClass="w-full"
+        ></p-select>
+        @if (isInvalid('status')) {
+          <div class="app-form-error">Status is required</div>
+        }
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        (click)="onCancel()"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        [label]="isEditMode ? 'Save Changes' : 'Publish Slide'"
+        icon="pi pi-check"
+        [loading]="saving()"
+        class="p-button-primary p-button-sm border-round-lg font-semibold"
+      ></button>
+    </div>
+  </form>
+</div>

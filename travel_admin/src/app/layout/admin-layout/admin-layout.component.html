@@ -1,0 +1,33 @@
+<div class="admin-wrapper flex min-h-screen">
+  <div class="hidden md:block">
+    <app-sidebar
+      [collapsed]="sidebarCollapsed()"
+      (toggleCollapse)="toggleSidebar()"
+    ></app-sidebar>
+  </div>
+  <p-drawer
+    [(visible)]="mobileSidebarOpen"
+    position="left"
+    [style]="{ width: '280px', padding: '0', background: '#0b1320' }"
+    [modal]="true"
+    [showCloseIcon]="false"
+  >
+    <app-sidebar
+      [collapsed]="false"
+      (toggleCollapse)="closeMobileSidebar()"
+      (navigateItem)="closeMobileSidebar()"
+    ></app-sidebar>
+  </p-drawer>
+  <div class="main-content-layout flex-1 flex flex-column min-w-0">
+    <app-header
+      [currentTitle]="currentTitle()"
+      [currentCategory]="currentCategory()"
+      (toggleMobileSidebar)="toggleMobileSidebar()"
+    ></app-header>
+    <main class="workspace-area p-3 sm:p-4 md:p-5 flex-1 overflow-x-hidden">
+      <router-outlet></router-outlet>
+    </main>
+    <app-footer></app-footer>
+  </div>
+  <p-confirmDialog [style]="{ width: '420px' }" [draggable]="false"></p-confirmDialog>
+</div>

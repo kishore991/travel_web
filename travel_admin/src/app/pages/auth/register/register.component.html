@@ -1,0 +1,109 @@
+<div class="admin-auth-wrapper min-h-screen flex align-items-center justify-content-center p-3 surface-ground">
+  <div class="auth-card surface-card p-5 border-round-2xl shadow-3 border-1 border-100 w-full max-w-28rem">
+    <!-- Brand Header -->
+    <div class="text-center mb-4">
+      <div class="inline-flex align-items-center justify-content-center w-3rem h-3rem border-round-xl bg-teal-50 text-teal-700 mb-2 shadow-1">
+        <i class="pi pi-compass text-2xl"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-900 m-0 tracking-tight">VoyageCraft Admin</h2>
+      <p class="text-xs text-500 m-0 mt-1">Register New Administrator Account</p>
+    </div>
+
+    <!-- Registration Form -->
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Full Name <span class="required-star">*</span></label>
+        <input
+          pInputText
+          type="text"
+          formControlName="name"
+          placeholder="e.g. Marcus Sterling"
+          class="w-full"
+          minlength="3"
+          maxlength="60"
+          [invalid]="isFieldInvalid('name')"
+        />
+        @if (isFieldInvalid('name')) {
+          <div class="app-field-error">
+            @if (hasError('name', 'required')) { <span>Full name is required.</span> }
+            @if (hasError('name', 'minlength')) { <span>Name must be at least 3 characters.</span> }
+            @if (hasError('name', 'maxlength')) { <span>Name cannot exceed 60 characters.</span> }
+          </div>
+        }
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Administrative Email <span class="required-star">*</span></label>
+        <input
+          pInputText
+          type="email"
+          formControlName="email"
+          placeholder="admin@voyagecraft.com"
+          class="w-full"
+          maxlength="100"
+          [invalid]="isFieldInvalid('email')"
+        />
+        @if (isFieldInvalid('email')) {
+          <div class="app-field-error">
+            @if (hasError('email', 'required')) { <span>Email is required.</span> }
+            @if (hasError('email', 'email')) { <span>A valid corporate email is required.</span> }
+            @if (hasError('email', 'maxlength')) { <span>Email cannot exceed 100 characters.</span> }
+          </div>
+        }
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Department & Division <span class="required-star">*</span></label>
+        <p-select
+          formControlName="department"
+          [options]="departmentOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        ></p-select>
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Create Password <span class="required-star">*</span></label>
+        <p-password
+          formControlName="password"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+          placeholder="Min 8 characters"
+          [maxLength]="64"
+          [invalid]="isFieldInvalid('password')"
+        ></p-password>
+        @if (isFieldInvalid('password')) {
+          <div class="app-field-error">
+            @if (hasError('password', 'required')) { <span>Password is required.</span> }
+            @if (hasError('password', 'minlength')) { <span>Password must be at least 8 characters.</span> }
+            @if (hasError('password', 'maxlength')) { <span>Password cannot exceed 64 characters.</span> }
+          </div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label class="flex align-items-center gap-2 cursor-pointer text-xs text-600">
+          <p-checkbox formControlName="agreePolicy" [binary]="true"></p-checkbox>
+          <span>I agree to compliance and data security policies</span>
+        </label>
+      </div>
+
+      <button
+        type="submit"
+        pButton
+        label="Register Administrator"
+        icon="pi pi-user-plus"
+        class="p-button-primary w-full p-button-lg border-round-xl font-bold shadow-2 mb-3"
+        [loading]="loading()"
+      ></button>
+
+      <div class="text-center text-xs text-500">
+        Already an administrator?
+        <a routerLink="/login" class="text-teal-700 font-bold hover:underline ml-1">Sign In</a>
+      </div>
+    </form>
+  </div>
+</div>
+

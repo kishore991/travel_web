@@ -1,0 +1,112 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (isEditMode ? 'Configure Role Permissions: ' : 'Create Custom Role: ') + (role?.name || '') }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-1">
+    <div class="modal_body">
+      <div class="grid mb-3">
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Role Name <span class="required-star">*</span></label>
+          <input type="text" formControlName="name" minlength="2" maxlength="60" pInputText [invalid]="isInvalid('name')" placeholder="e.g. Regional Destination Director" class="w-full" />
+          @if (isInvalid('name')) {
+            @if (hasError('name', 'required')) {
+              <div class="app-form-error">Role name is required</div>
+            } @else if (hasError('name', 'minlength')) {
+              <div class="app-form-error">Role name must be at least 2 characters</div>
+            } @else if (hasError('name', 'maxlength')) {
+              <div class="app-form-error">Role name cannot exceed 60 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Theme Badge Color</label>
+          <p-select
+            formControlName="badgeColor"
+            [options]="['teal', 'blue', 'amber', 'purple', 'red', 'gray']"
+            placeholder="Select Badge Color"
+            styleClass="w-full"
+          ></p-select>
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Role Description <span class="required-star">*</span></label>
+          <input type="text" formControlName="description" minlength="10" maxlength="300" pInputText [invalid]="isInvalid('description')" placeholder="Specify role responsibilities and authorization tier..." class="w-full" />
+          @if (isInvalid('description')) {
+            @if (hasError('description', 'required')) {
+              <div class="app-form-error">Role description is required</div>
+            } @else if (hasError('description', 'minlength')) {
+              <div class="app-form-error">Role description must be at least 10 characters</div>
+            } @else if (hasError('description', 'maxlength')) {
+              <div class="app-form-error">Role description cannot exceed 300 characters</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="permissions-matrix-container border-1 border-200 border-round-xl p-3 surface-50 max-h-24rem overflow-y-auto">
+        <div class="flex align-items-center justify-content-between mb-3 pb-2 border-bottom-1 border-200">
+          <div class="flex align-items-center gap-2">
+            <i class="pi pi-sliders-h text-teal-700"></i>
+            <span class="font-bold text-sm text-900">Granular Permission Matrix</span>
+          </div>
+          <span class="text-xs text-teal-800 font-bold bg-teal-100 px-2 py-0 border-round">
+            {{ selectedPermissions.length }} Selected Rights
+          </span>
+        </div>
+
+        @for (moduleName of permissionModules; track moduleName) {
+          <div class="module-perm-block mb-3 p-3 surface-card border-round-lg border-1 border-200 shadow-sm">
+            <div class="flex align-items-center justify-content-between mb-2">
+              <span class="text-xs font-bold text-teal-900 uppercase tracking-wider flex align-items-center gap-1">
+                <i class="pi pi-folder text-xs text-teal-700"></i> {{ moduleName }}
+              </span>
+              <button
+                type="button"
+                class="text-xs text-teal-700 font-semibold hover:underline bg-transparent border-none cursor-pointer"
+                (click)="onToggleAllInModule(moduleName)"
+              >
+                {{ isModuleAllSelected(moduleName) ? 'Deselect Module' : 'Select All in Module' }}
+              </button>
+            </div>
+
+            <div class="grid">
+              @for (perm of allPermissions; track perm.key) {
+                @if (perm.module === moduleName) {
+                  <div class="col-12 md:col-6">
+                    <div
+                      class="perm-checkbox-item flex align-items-start gap-2 p-2 border-round-md cursor-pointer transition-colors"
+                      [class.bg-teal-50]="isPermissionSelected(perm.key)"
+                      (click)="onTogglePermission(perm.key)"
+                    >
+                      <p-checkbox
+                        [binary]="true"
+                        [ngModel]="isPermissionSelected(perm.key)"
+                        [ngModelOptions]="{ standalone: true }"
+                        (onChange)="onTogglePermission(perm.key)"
+                        class="mt-1"
+                      ></p-checkbox>
+                      <div class="flex-1">
+                        <span class="text-xs font-bold text-900 block line-height-1">{{ perm.label }}</span>
+                        <span class="text-xs text-500 font-mono block mt-1">{{ perm.key }}</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onCancel()"></button>
+      <button pButton type="submit" label="Save Role & Permissions" icon="pi pi-check" [loading]="saving()" class="p-button-primary p-button-sm border-round-lg font-semibold"></button>
+    </div>
+  </form>
+</div>

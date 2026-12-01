@@ -1,0 +1,61 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (config?.entityName || 'Record') + ' Dossier' }}</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (item; as itm) {
+    <div class="modal_body">
+      <div class="p-2">
+        <div class="flex align-items-center gap-3 p-3 surface-100 border-round-lg mb-3">
+          <div class="w-3rem h-3rem bg-teal-600 border-round-lg text-white flex align-items-center justify-content-center">
+            <i [class]="(config?.icon || 'pi pi-folder') + ' text-xl'"></i>
+          </div>
+          <div>
+            <h3 class="m-0 text-lg font-bold text-900">{{ itm.name || itm.id }}</h3>
+            <span class="text-xs text-500 font-mono">{{ itm.id }} • {{ config?.entityName }}</span>
+          </div>
+        </div>
+
+        <div class="grid text-sm py-2">
+          @for (col of config?.columns || []; track col.field) {
+            <div class="col-6 mb-2">
+              <span class="text-xs font-bold text-500 uppercase tracking-wider block">{{ col.header }}</span>
+              <span class="font-semibold text-900">
+                @switch (col.type) {
+                  @case ('badge') {
+                    <p-tag [value]="itm[col.field]" [severity]="getBadgeSeverity(itm[col.field])"></p-tag>
+                  }
+                  @case ('currency') {
+                    <span>${{ itm[col.field] | number }}</span>
+                  }
+                  @default {
+                    <span>{{ itm[col.field] ?? '—' }}</span>
+                  }
+                }
+              </span>
+            </div>
+          }
+        </div>
+
+        @if (itm.description) {
+          <div class="mt-3 p-3 bg-surface-50 border-round border-1 border-200">
+            <span class="text-xs font-bold text-500 uppercase tracking-wider block mb-1">Dossier Notes</span>
+            <p class="text-xs text-700 m-0 line-height-3">{{ itm.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        label="Close Dossier"
+        class="p-button-secondary p-button-sm border-round-lg"
+        (click)="onClose()"
+      ></button>
+    </div>
+  }
+</div>

@@ -1,0 +1,179 @@
+<div class="settings-admin-page">
+  <div class="page-header mb-4">
+    <h2 class="m-0 text-900 font-bold text-2xl">Admin & Platform Settings</h2>
+    <p class="text-500 m-0 mt-1">Configure company profiles, concierge hotlines, currencies, and notifications.</p>
+  </div>
+
+  <div class="grid">
+    <!-- Tabs Nav -->
+    <div class="col-12 md:col-3">
+      <div class="card p-2 border-round-xl surface-card shadow-1 flex flex-column gap-1">
+        <button
+          pButton
+          label="Platform Identity"
+          icon="pi pi-sliders-h"
+          class="p-button-text text-left w-full justify-content-start border-round-lg"
+          [class.active-tab]="activeTab() === 'general'"
+          (click)="setTab('general')"
+        ></button>
+        <button
+          pButton
+          label="Admin Profile"
+          icon="pi pi-user"
+          class="p-button-text text-left w-full justify-content-start border-round-lg"
+          [class.active-tab]="activeTab() === 'profile'"
+          (click)="setTab('profile')"
+        ></button>
+        <button
+          pButton
+          label="Notifications"
+          icon="pi pi-bell"
+          class="p-button-text text-left w-full justify-content-start border-round-lg"
+          [class.active-tab]="activeTab() === 'notifications'"
+          (click)="setTab('notifications')"
+        ></button>
+      </div>
+    </div>
+
+    <!-- Active Tab Panel -->
+    <div class="col-12 md:col-9">
+      <!-- General Platform Settings Tab -->
+      <div [hidden]="activeTab() !== 'general'" class="card p-4 border-round-xl surface-card shadow-1">
+        <h3 class="m-0 text-900 font-bold text-lg mb-1">Company & Brand Configuration</h3>
+        <p class="text-500 text-xs mb-4">Global parameters displayed on customer invoices and vouchers.</p>
+
+        <form [formGroup]="generalForm" (ngSubmit)="saveGeneral()">
+          <div class="grid">
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Brand Name <span class="required-star">*</span></label>
+              <input pInputText type="text" formControlName="companyName" minlength="2" maxlength="100" class="w-full" [invalid]="isInvalid(generalForm, 'companyName')" />
+              @if (isInvalid(generalForm, 'companyName')) {
+                @if (hasError(generalForm, 'companyName', 'required')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Brand name is required</div>
+                } @else if (hasError(generalForm, 'companyName', 'minlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Brand name must be at least 2 characters</div>
+                } @else if (hasError(generalForm, 'companyName', 'maxlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Brand name cannot exceed 100 characters</div>
+                }
+              }
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Concierge Support Email <span class="required-star">*</span></label>
+              <input pInputText type="email" formControlName="supportEmail" maxlength="100" class="w-full" [invalid]="isInvalid(generalForm, 'supportEmail')" />
+              @if (isInvalid(generalForm, 'supportEmail')) {
+                @if (hasError(generalForm, 'supportEmail', 'required')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Support email is required</div>
+                } @else if (hasError(generalForm, 'supportEmail', 'email')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Please enter a valid email</div>
+                } @else if (hasError(generalForm, 'supportEmail', 'maxlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Email cannot exceed 100 characters</div>
+                }
+              }
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">24/7 Hotline Number <span class="required-star">*</span></label>
+              <app-phone-input formControlName="hotline" name="hotline"></app-phone-input>
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Operational Currency <span class="required-star">*</span></label>
+              <input pInputText type="text" formControlName="currency" minlength="2" maxlength="10" class="w-full" [invalid]="isInvalid(generalForm, 'currency')" />
+              @if (isInvalid(generalForm, 'currency')) {
+                @if (hasError(generalForm, 'currency', 'required')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Currency code is required</div>
+                } @else if (hasError(generalForm, 'currency', 'minlength') || hasError(generalForm, 'currency', 'maxlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Currency must be 2 to 10 characters</div>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="flex justify-content-end mt-3">
+            <button pButton type="submit" label="Save Platform Settings" class="p-button-primary font-semibold" [loading]="savingGeneral()"></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Administrator Profile Tab -->
+      <div [hidden]="activeTab() !== 'profile'" class="card p-4 border-round-xl surface-card shadow-1">
+        <h3 class="m-0 text-900 font-bold text-lg mb-1">Administrator Profile</h3>
+        <p class="text-500 text-xs mb-4">Credentials for the primary platform operator.</p>
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="grid">
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Full Legal Name <span class="required-star">*</span></label>
+              <input pInputText type="text" formControlName="fullName" minlength="2" maxlength="60" class="w-full" [invalid]="isInvalid(profileForm, 'fullName')" />
+              @if (isInvalid(profileForm, 'fullName')) {
+                @if (hasError(profileForm, 'fullName', 'required')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Full legal name is required</div>
+                } @else if (hasError(profileForm, 'fullName', 'minlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Name must be at least 2 characters</div>
+                } @else if (hasError(profileForm, 'fullName', 'maxlength')) {
+                  <div class="app-form-error text-xs text-red-500 mt-1">Name cannot exceed 60 characters</div>
+                }
+              }
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Root Login Email</label>
+              <input pInputText type="email" formControlName="email" class="w-full surface-100" />
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Platform Role</label>
+              <input pInputText type="text" formControlName="role" class="w-full surface-100" />
+            </div>
+
+            <div class="col-12 md:col-6 app-form-group">
+              <label class="app-form-label">Direct Mobile Phone</label>
+              <input pInputText type="text" formControlName="phone" class="w-full" />
+            </div>
+          </div>
+
+          <div class="flex justify-content-end mt-3">
+            <button pButton type="submit" label="Update Profile" class="p-button-primary font-semibold" [loading]="savingProfile()"></button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Notifications Tab -->
+      <div [hidden]="activeTab() !== 'notifications'" class="card p-4 border-round-xl surface-card shadow-1">
+        <h3 class="m-0 text-900 font-bold text-lg mb-1">Notification & Alert Preferences</h3>
+        <p class="text-500 text-xs mb-4">System dispatches delivered to the administration console.</p>
+
+        <div class="flex flex-column gap-3 mb-4">
+          <div class="p-3 border-round-lg surface-100 flex align-items-center justify-content-between">
+            <div>
+              <span class="font-bold text-900 block text-sm">New Booking Alerts</span>
+              <span class="text-500 text-xs">Notify when a traveler confirms and pays for a new tour.</span>
+            </div>
+            <input type="checkbox" [checked]="emailAlerts()" (change)="emailAlerts.set(!emailAlerts())" class="w-1rem h-1rem" />
+          </div>
+
+          <div class="p-3 border-round-lg surface-100 flex align-items-center justify-content-between">
+            <div>
+              <span class="font-bold text-900 block text-sm">Cancellation Urgent Alerts</span>
+              <span class="text-500 text-xs">Instant dispatch on booking cancellation or refunds.</span>
+            </div>
+            <input type="checkbox" [checked]="smsAlerts()" (change)="smsAlerts.set(!smsAlerts())" class="w-1rem h-1rem" />
+          </div>
+
+          <div class="p-3 border-round-lg surface-100 flex align-items-center justify-content-between">
+            <div>
+              <span class="font-bold text-900 block text-sm">Weekly Executive Digest</span>
+              <span class="text-500 text-xs">Every Monday morning revenue and occupancy recap.</span>
+            </div>
+            <input type="checkbox" [checked]="weeklyDigest()" (change)="weeklyDigest.set(!weeklyDigest())" class="w-1rem h-1rem" />
+          </div>
+        </div>
+
+        <div class="flex justify-content-end">
+          <button pButton label="Save Preferences" class="p-button-primary font-semibold" [loading]="savingNotifications()" (click)="saveNotifications()"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

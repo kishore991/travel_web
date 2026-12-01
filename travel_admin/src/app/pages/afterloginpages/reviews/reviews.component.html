@@ -1,0 +1,81 @@
+<div class="reviews-admin-page">
+  <div class="page-header mb-4">
+    <h2 class="m-0 text-900 font-bold text-2xl">Guest Reviews Moderation</h2>
+    <p class="text-500 m-0 mt-1">Review traveler ratings, verify verified stay credentials, and publish official concierge responses.</p>
+  </div>
+
+  <div class="card p-4 border-round-xl surface-card shadow-1">
+    <app-common-table
+      #dt
+      [dataSource]="reviews()"
+      [displayedColumns]="reviewColumns"
+      [recordsLengthInput]="reviews().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      [globalFilterFields]="['customerName', 'packageTitle', 'customerCountry', 'comment', 'status']"
+      styleClass="p-datatable-striped"
+      actionColWidth="7rem"
+    >
+      <ng-template appTableCaption>
+        <div class="flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="text-xl font-semibold text-900">All Guest Evaluations ({{ reviews().length }})</span>
+          <app-common-search
+            placeholder="Search reviews..."
+            styleClass="w-full sm:w-20rem"
+            [(query)]="globalFilter"
+            (search)="dt.filterGlobal($event, 'contains')"
+          ></app-common-search>
+        </div>
+      </ng-template>
+
+      <ng-template appTableCol="traveler" let-rev>
+        <div class="flex align-items-center gap-3">
+          <img [src]="rev.customerAvatar" [alt]="rev.customerName" class="w-2rem h-2rem border-circle object-cover shadow-1" />
+          <div>
+            <div class="font-bold text-900 text-sm">{{ rev.customerName }}</div>
+            <div class="text-500 text-xs">{{ rev.customerCountry }}</div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appTableCol="packageTitle" let-rev>
+        <span class="text-sm font-medium text-900">{{ rev.packageTitle }}</span>
+        <span class="text-xs text-green-700 block"><i class="pi pi-check-circle"></i> Verified Stay</span>
+      </ng-template>
+
+      <ng-template appTableCol="rating" let-rev>
+        <div class="flex align-items-center gap-1 text-sm font-bold text-900">
+          <i class="pi pi-star-fill text-yellow-500 text-xs"></i>
+          <span>{{ rev.rating }}.0</span>
+        </div>
+      </ng-template>
+
+      <ng-template appTableCol="reviewDetails" let-rev>
+        <div class="font-semibold text-xs text-800 mb-1">{{ rev.title }}</div>
+        <p class="text-600 text-xs m-0 line-clamp-2">{{ rev.comment }}</p>
+        @if (rev.adminReply) {
+          <div class="mt-2 p-2 border-round surface-100 text-xs text-700">
+            <span class="font-semibold text-teal-800">Concierge: </span>
+            {{ rev.adminReply }}
+          </div>
+        }
+      </ng-template>
+
+      <ng-template appTableCol="status" let-rev>
+        <p-tag [value]="rev.status" [severity]="rev.status === 'Approved' ? 'success' : (rev.status === 'Pending' ? 'warn' : 'danger')"></p-tag>
+      </ng-template>
+
+      <ng-template appTableCol="date" let-rev>
+        <span class="text-xs text-500">{{ rev.date }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="actions" let-rev>
+        <div class="flex justify-content-center gap-1">
+          <button pButton icon="pi pi-check" class="p-button-rounded p-button-text p-button-success p-button-sm" (click)="approve(rev)"></button>
+          <button pButton icon="pi pi-flag" class="p-button-rounded p-button-text p-button-danger p-button-sm" (click)="flag(rev)"></button>
+          <button pButton icon="pi pi-reply" class="p-button-rounded p-button-text p-button-info p-button-sm" (click)="openReply(rev)"></button>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>

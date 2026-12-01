@@ -1,0 +1,54 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Traveler Dossier</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (customer) {
+    <div class="modal_body">
+      <div class="p-2 text-center">
+        <img
+          [src]="customer.avatar"
+          [alt]="customer.fullName"
+          class="w-5rem h-5rem border-circle object-cover mb-2 shadow-2"
+        />
+        <h3 class="m-0 font-serif text-2xl text-900">{{ customer.fullName }}</h3>
+        <span class="text-xs text-500 block mb-3">
+          {{ customer.email }} • {{ customer.country }}
+        </span>
+
+        <div class="grid p-3 border-round-lg surface-100 text-left text-sm mb-3">
+          <div class="col-6 mb-2">
+            <span class="text-xs text-500 block">Total Expeditions</span>
+            <span class="font-bold text-900">{{ customer.totalBookings }} Tours</span>
+          </div>
+          <div class="col-6 mb-2">
+            <span class="text-xs text-500 block">Lifetime Invested</span>
+            <span class="font-bold text-teal-800">&#36;{{ customer.totalSpent | number }}</span>
+          </div>
+          <div class="col-6">
+            <span class="text-xs text-500 block">Hotline Phone</span>
+            <span class="font-bold text-900">{{ customer.phone }}</span>
+          </div>
+          <div class="col-6">
+            <span class="text-xs text-500 block">VIP Status</span>
+            <span class="font-bold" [class.text-amber-600]="customer.vipStatus">
+              {{ customer.vipStatus ? 'Elite VIP' : 'General' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        label="Toggle VIP Membership"
+        class="p-button-outlined p-button-sm w-full"
+        (click)="onToggleVip()"
+      ></button>
+    </div>
+  }
+</div>

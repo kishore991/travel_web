@@ -1,0 +1,71 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Live Reader Gazette Preview</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (article; as art) {
+    <div class="modal_body">
+      <div class="preview-hero-wrap relative border-round-xl overflow-hidden shadow-2 mb-3">
+        <img
+          [src]="art.coverImage"
+          [alt]="art.title"
+          class="w-full h-20rem object-cover block"
+        />
+        <div class="preview-hero-gradient absolute inset-0 flex flex-column justify-content-end p-4 text-white">
+          <span class="inline-block text-xs uppercase tracking-wider font-bold text-teal-300 mb-2">
+            {{ art.category }} • {{ art.readTime }}
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white m-0 line-height-2">
+            {{ art.title }}
+          </h2>
+        </div>
+      </div>
+
+      <div class="flex align-items-center justify-content-between p-3 border-round-lg surface-100 mb-4">
+        <div class="flex align-items-center gap-3">
+          <img
+            [src]="art.author.avatar"
+            [alt]="art.author.name"
+            class="w-3rem h-3rem border-circle object-cover"
+          />
+          <div>
+            <span class="font-bold text-sm text-900 block">{{ art.author.name }}</span>
+            <span class="text-xs text-500">{{ art.author.role }}</span>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="text-xs text-500 block">Published</span>
+          <span class="text-xs font-semibold text-700">{{ art.publishedAt }}</span>
+        </div>
+      </div>
+
+      <p class="text-base text-800 line-height-3 font-serif mb-4 p-3 bg-surface-50 border-left-3 border-teal-600 border-round-right">
+        {{ art.summary }}
+      </p>
+
+      <div class="article-body-copy text-sm text-700 line-height-4 mb-4 whitespace-pre-line">
+        {{ art.content }}
+      </div>
+
+      @if (art.tags && art.tags.length > 0) {
+        <div class="flex flex-wrap gap-2 pt-3 border-top-1 border-200">
+          @for (tag of art.tags; track tag) {
+            <span class="px-2 py-1 text-xs border-round surface-200 text-700 font-medium">#{{ tag }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        label="Close Gazette Simulation"
+        class="p-button-outlined p-button-sm border-round-lg"
+        (click)="onClose()"
+      ></button>
+    </div>
+  }
+</div>

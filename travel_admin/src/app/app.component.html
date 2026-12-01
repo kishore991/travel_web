@@ -1,0 +1,7 @@
+@if (loadingService.isLoading()) {
+  <div class="global-progress-bar-container">
+    <p-progressBar mode="indeterminate" [style]="{ height: '3px' }"></p-progressBar>
+  </div>
+}
+<router-outlet></router-outlet>
+<p-toast position="top-right"></p-toast>

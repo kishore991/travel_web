@@ -1,0 +1,222 @@
+<p-table
+  #dt
+  [value]="effectiveData()"
+  [paginator]="showPaginator()"
+  [first]="firstRecordIndex()"
+  [totalRecords]="totalRecords()"
+  [rows]="currentRows()"
+  [rowsPerPageOptions]="effectiveRowsPerPageOptions()"
+  [loading]="loading()"
+  [globalFilterFields]="globalFilterFields()"
+  [styleClass]="styleClass()"
+  [dataKey]="dataKey()"
+  [rowHover]="rowHover()"
+  [sortField]="sortField()"
+  [sortOrder]="sortOrder()"
+  responsiveLayout="scroll"
+  (onRowSelect)="onRowSelectEvent($event)"
+  (onRowUnselect)="onRowUnselectEvent($event)"
+  (onSort)="sort.emit($event)"
+  (onPage)="handlePage($event)"
+  (onFilter)="handleFilter($event)"
+>
+  @if (captionDirective(); as cap) {
+    <ng-template pTemplate="caption">
+      <ng-container *ngTemplateOutlet="cap.templateRef"></ng-container>
+    </ng-template>
+  }
+
+  <ng-template pTemplate="header">
+    <tr>
+      @for (col of effectiveColumns(); track col.field) {
+        <th
+          [pSortableColumn]="col.sortable ? col.field : undefined"
+          [style.width]="col.width"
+          [style.text-align]="col.align || 'left'"
+          [class]="col.headerStyleClass"
+        >
+          {{ col.header }}
+          @if (col.sortable) {
+            <p-sortIcon [field]="col.field"></p-sortIcon>
+          }
+        </th>
+      }
+      @if (hasActionColumn()) {
+        <th [style.width]="actionColWidth()" style="text-align: center;">
+          {{ actionsHeader() }}
+        </th>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-item let-rowIndex="rowIndex">
+    @if (rowDirective(); as customRow) {
+      <ng-container *ngTemplateOutlet="customRow.templateRef; context: { $implicit: item, index: rowIndex }"></ng-container>
+    } @else {
+      <tr
+        [class]="getRowClass(item)"
+        (click)="handleRowClick(item, $event)"
+      >
+        @for (col of effectiveColumns(); track col.field) {
+          <td [style.text-align]="col.align || 'left'" [class]="col.styleClass">
+            @if (getTemplateForColumn(col.field); as customTpl) {
+              <ng-container *ngTemplateOutlet="customTpl; context: { $implicit: item, value: item[col.field], index: rowIndex, col: col }"></ng-container>
+            } @else {
+              @switch (col.type) {
+                @case ('badge') {
+                  <p-tag
+                    [value]="col.format ? col.format(item[col.field], item) : item[col.field]"
+                    [severity]="getSeverity(col, item[col.field], item)"
+                    class="border-round-sm"
+                  ></p-tag>
+                }
+                @case ('currency') {
+                  <span class="font-bold text-xs text-teal-800">
+                    {{ (item[col.field] | currency:'USD':'symbol':'1.0-0') || ('$' + (item[col.field] | number)) }}
+                  </span>
+                }
+                @case ('date') {
+                  <span class="text-xs text-500 font-medium">
+                    {{ col.format ? col.format(item[col.field], item) : item[col.field] }}
+                  </span>
+                }
+                @case ('rating') {
+                  <span class="text-xs font-bold text-amber-600 flex align-items-center gap-1">
+                    <i class="pi pi-star-fill text-xs text-yellow-500"></i>
+                    <span>{{ item[col.field] || '5.0' }}</span>
+                  </span>
+                }
+                @case ('image') {
+                  <img
+                    [src]="item[col.field]"
+                    [alt]="col.header"
+                    class="w-3rem h-2rem border-round object-cover shadow-1"
+                  />
+                }
+                @case ('avatar') {
+                  <img
+                    [src]="item[col.field] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'"
+                    [alt]="col.header"
+                    class="w-2rem h-2rem border-circle object-cover shadow-1"
+                  />
+                }
+                @case ('icon') {
+                  <div class="w-2rem h-2rem border-round-lg surface-100 flex align-items-center justify-content-center text-teal-700 shadow-1">
+                    <i [class]="item[col.field] + ' text-sm'"></i>
+                  </div>
+                }
+                @case ('code') {
+                  <code class="text-xs text-teal-800 bg-teal-50 px-2 py-1 border-round font-mono font-bold">
+                    {{ col.format ? col.format(item[col.field], item) : item[col.field] }}
+                  </code>
+                }
+                @case ('mediaText') {
+                  <div class="flex align-items-center gap-2">
+                    @if (col.imageField && item[col.imageField]) {
+                      <img [src]="item[col.imageField]" [alt]="item[col.field]" class="w-3rem h-2rem border-round object-cover shadow-1" />
+                    }
+                    <div>
+                      <span class="font-bold text-xs text-900 block line-height-2">{{ item[col.field] }}</span>
+                      @if (col.subField && item[col.subField]) {
+                        <span class="text-xs text-500 block line-height-2 text-overflow-ellipsis overflow-hidden" style="max-width: 420px;">
+                          {{ item[col.subField] }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+                @case ('user') {
+                  <div class="flex align-items-center gap-2">
+                    <img [src]="(col.imageField ? item[col.imageField] : item['avatar']) || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'" [alt]="item[col.field]" class="w-2rem h-2rem border-circle object-cover shadow-1" />
+                    <div>
+                      <span class="font-bold text-xs text-900 block line-height-1">{{ item[col.field] }}</span>
+                      @if (col.subField && item[col.subField]) {
+                        <span class="text-xs text-500 block mt-1 line-height-1">{{ item[col.subField] }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+                @default {
+                  <span class="font-medium text-xs text-800">
+                    {{ col.format ? col.format(item[col.field], item) : (item[col.field] ?? '—') }}
+                  </span>
+                }
+              }
+            }
+          </td>
+        }
+
+        @if (hasActionColumn()) {
+          <td [style.width]="actionColWidth()" style="text-align: center;">
+            @if (getTemplateForColumn('actions'); as actionsTpl) {
+              <ng-container *ngTemplateOutlet="actionsTpl; context: { $implicit: item, index: rowIndex }"></ng-container>
+            } @else {
+              <div class="flex align-items-center justify-content-center gap-1">
+                @if (isActionAllowed(3)) {
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-eye"
+                    class="p-button-text p-button-rounded p-button-sm text-teal-600 hover:surface-100"
+                    pTooltip="View"
+                    tooltipPosition="top"
+                    (click)="onView(item)">
+                  </button>
+                }
+                @if (isActionAllowed(1)) {
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-pencil"
+                    class="p-button-text p-button-rounded p-button-sm text-blue-600 hover:surface-100"
+                    pTooltip="Edit"
+                    tooltipPosition="top"
+                    (click)="onEdit(item)">
+                  </button>
+                }
+                @if (showStatusAction()) {
+                  <button
+                    pButton
+                    type="button"
+                    [icon]="(item?.status === 'Active' || item?.status === 'active' || item?.status === 'Published' || item?.active === true) ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                    [class]="(item?.status === 'Active' || item?.status === 'active' || item?.status === 'Published' || item?.active === true) ? 'p-button-text p-button-rounded p-button-sm text-amber-600 hover:surface-100' : 'p-button-text p-button-rounded p-button-sm text-emerald-600 hover:surface-100'"
+                    [pTooltip]="(item?.status === 'Active' || item?.status === 'active' || item?.status === 'Published' || item?.active === true) ? 'Deactivate' : 'Activate'"
+                    tooltipPosition="top"
+                    (click)="onStatusToggle(item)">
+                  </button>
+                }
+                @if (isActionAllowed(2)) {
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-text p-button-rounded p-button-sm text-red-600 hover:surface-100"
+                    pTooltip="Delete"
+                    tooltipPosition="top"
+                    (click)="onDelete(item)">
+                  </button>
+                }
+              </div>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td [attr.colspan]="totalColumnsCount()" class="text-center p-0 border-none">
+        @if (emptyDirective(); as customEmpty) {
+          <ng-container *ngTemplateOutlet="customEmpty.templateRef"></ng-container>
+        } @else {
+          <app-no-data-found
+            [icon]="emptyIcon()"
+            [title]="emptyTitle()"
+            [message]="emptyMessage()"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

@@ -1,0 +1,123 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ isEditMode ? 'Edit Destination Sanctuary' : 'Register New Destination' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal_body">
+      <div class="grid">
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Destination Name <span class="required-star">*</span></label>
+          <input type="text" formControlName="name" minlength="2" maxlength="100" pInputText placeholder="e.g. Amangiri Canyon" class="w-full" [invalid]="isInvalid('name')" />
+          @if (isInvalid('name')) {
+            @if (hasError('name', 'required')) {
+              <div class="app-form-error">Destination name is required</div>
+            } @else if (hasError('name', 'minlength')) {
+              <div class="app-form-error">Destination name must be at least 2 characters</div>
+            } @else if (hasError('name', 'maxlength')) {
+              <div class="app-form-error">Destination name cannot exceed 100 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Country / Territory <span class="required-star">*</span></label>
+          <input type="text" formControlName="country" minlength="2" maxlength="60" pInputText placeholder="e.g. United States" class="w-full" [invalid]="isInvalid('country')" />
+          @if (isInvalid('country')) {
+            @if (hasError('country', 'required')) {
+              <div class="app-form-error">Country is required</div>
+            } @else if (hasError('country', 'minlength')) {
+              <div class="app-form-error">Country must be at least 2 characters</div>
+            } @else if (hasError('country', 'maxlength')) {
+              <div class="app-form-error">Country cannot exceed 60 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Global Region <span class="required-star">*</span></label>
+          <p-select formControlName="region" [options]="regions" placeholder="Select Region" styleClass="w-full" [invalid]="isInvalid('region')"></p-select>
+          @if (isInvalid('region')) {
+            <div class="app-form-error">Region is required</div>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Experience Category <span class="required-star">*</span></label>
+          <p-select formControlName="category" [options]="categories" placeholder="Select Category" styleClass="w-full" [invalid]="isInvalid('category')"></p-select>
+          @if (isInvalid('category')) {
+            <div class="app-form-error">Category is required</div>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Starting Price ($) <span class="required-star">*</span></label>
+          <input type="number" formControlName="startingPrice" min="1" max="1000000" pInputText class="w-full" [invalid]="isInvalid('startingPrice')" />
+          @if (isInvalid('startingPrice')) {
+            @if (hasError('startingPrice', 'required')) {
+              <div class="app-form-error">Starting price is required</div>
+            } @else if (hasError('startingPrice', 'min')) {
+              <div class="app-form-error">Starting price must be at least $1</div>
+            } @else if (hasError('startingPrice', 'max')) {
+              <div class="app-form-error">Starting price cannot exceed $1,000,000</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Badge Label</label>
+          <input type="text" formControlName="badge" maxlength="30" pInputText placeholder="e.g. Ultra Luxury" class="w-full" />
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Short Description / Subtitle <span class="required-star">*</span></label>
+          <input type="text" formControlName="shortDescription" minlength="10" maxlength="200" pInputText placeholder="e.g. Dramatic slot canyons & luxury pavilion suites" class="w-full" [invalid]="isInvalid('shortDescription')" />
+          @if (isInvalid('shortDescription')) {
+            @if (hasError('shortDescription', 'required')) {
+              <div class="app-form-error">Short description is required</div>
+            } @else if (hasError('shortDescription', 'minlength')) {
+              <div class="app-form-error">Short description must be at least 10 characters</div>
+            } @else if (hasError('shortDescription', 'maxlength')) {
+              <div class="app-form-error">Short description cannot exceed 200 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Hero Cover Image URL <span class="required-star">*</span></label>
+          <input type="text" formControlName="image" maxlength="500" pInputText placeholder="https://..." class="w-full" [invalid]="isInvalid('image')" />
+          @if (isInvalid('image')) {
+            <div class="app-form-error">Hero cover image URL is required</div>
+          }
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Dossier Overview / Narrative <span class="required-star">*</span></label>
+          <textarea formControlName="description" minlength="20" maxlength="3000" pInputText rows="3" placeholder="Overview of destination sanctuary..." class="w-full" [invalid]="isInvalid('description')"></textarea>
+          @if (isInvalid('description')) {
+            @if (hasError('description', 'required')) {
+              <div class="app-form-error">Dossier overview is required</div>
+            } @else if (hasError('description', 'minlength')) {
+              <div class="app-form-error">Dossier overview must be at least 20 characters</div>
+            } @else if (hasError('description', 'maxlength')) {
+              <div class="app-form-error">Dossier overview cannot exceed 3,000 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 flex align-items-center gap-2">
+          <p-checkbox formControlName="featured" [binary]="true" inputId="destFeatured"></p-checkbox>
+          <label for="destFeatured" class="text-sm font-medium text-800 cursor-pointer">Feature on Luxury Homepage</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onCancel()"></button>
+      <button pButton type="submit" label="Save Sanctuary" icon="pi pi-check" [loading]="saving()" class="p-button-primary p-button-sm border-round-lg font-semibold"></button>
+    </div>
+  </form>
+</div>

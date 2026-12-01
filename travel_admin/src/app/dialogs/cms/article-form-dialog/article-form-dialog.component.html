@@ -1,0 +1,257 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (isEditMode ? 'Edit ' : 'Publish New ') + 'Luxury Travel Guide' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="pt-2">
+    <div class="modal_body">
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Article Headline <span class="required-star">*</span></label>
+        <input
+          pInputText
+          formControlName="title"
+          minlength="5"
+          maxlength="150"
+          class="w-full"
+          [invalid]="isInvalid('title')"
+          placeholder="e.g. Insider Guide: Hidden Santorini & Private Caldera Charters"
+        />
+        @if (isInvalid('title')) {
+          @if (hasError('title', 'required')) {
+            <div class="app-form-error">Article headline is required</div>
+          } @else if (hasError('title', 'minlength')) {
+            <div class="app-form-error">Article headline must be at least 5 characters</div>
+          } @else if (hasError('title', 'maxlength')) {
+            <div class="app-form-error">Article headline cannot exceed 150 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-2">
+        <div class="col-12 sm:col-6">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Classification Category <span class="required-star">*</span></label>
+            <p-select
+              formControlName="category"
+              [options]="categoryOptions"
+              optionLabel="label"
+              optionValue="value"
+              [invalid]="isInvalid('category')"
+              styleClass="w-full"
+            ></p-select>
+            @if (isInvalid('category')) {
+              <div class="app-form-error">Category is required</div>
+            }
+          </div>
+        </div>
+        <div class="col-12 sm:col-6">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Estimated Reading Time <span class="required-star">*</span></label>
+            <input
+              pInputText
+              formControlName="readTime"
+              minlength="3"
+              maxlength="30"
+              class="w-full"
+              [invalid]="isInvalid('readTime')"
+              placeholder="e.g. 6 min read"
+            />
+            @if (isInvalid('readTime')) {
+              @if (hasError('readTime', 'required')) {
+                <div class="app-form-error">Reading time is required</div>
+              } @else if (hasError('readTime', 'minlength')) {
+                <div class="app-form-error">Reading time must be at least 3 characters</div>
+              } @else if (hasError('readTime', 'maxlength')) {
+                <div class="app-form-error">Reading time cannot exceed 30 characters</div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="grid mb-2">
+        <div class="col-12 sm:col-6">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Author Name <span class="required-star">*</span></label>
+            <input
+              pInputText
+              formControlName="authorName"
+              minlength="2"
+              maxlength="60"
+              class="w-full"
+              [invalid]="isInvalid('authorName')"
+              placeholder="e.g. Elena Rostova"
+            />
+            @if (isInvalid('authorName')) {
+              @if (hasError('authorName', 'required')) {
+                <div class="app-form-error">Author name is required</div>
+              } @else if (hasError('authorName', 'minlength')) {
+                <div class="app-form-error">Author name must be at least 2 characters</div>
+              } @else if (hasError('authorName', 'maxlength')) {
+                <div class="app-form-error">Author name cannot exceed 60 characters</div>
+              }
+            }
+          </div>
+        </div>
+        <div class="col-12 sm:col-6">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Author Editorial Title <span class="required-star">*</span></label>
+            <input
+              pInputText
+              formControlName="authorRole"
+              minlength="2"
+              maxlength="80"
+              class="w-full"
+              [invalid]="isInvalid('authorRole')"
+              placeholder="e.g. Mediterranean Bureau Chief"
+            />
+            @if (isInvalid('authorRole')) {
+              @if (hasError('authorRole', 'required')) {
+                <div class="app-form-error">Author role is required</div>
+              } @else if (hasError('authorRole', 'minlength')) {
+                <div class="app-form-error">Author role must be at least 2 characters</div>
+              } @else if (hasError('authorRole', 'maxlength')) {
+                <div class="app-form-error">Author role cannot exceed 80 characters</div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Author Avatar Visual URL</label>
+        <input
+          pInputText
+          formControlName="authorAvatar"
+          maxlength="500"
+          class="w-full"
+          placeholder="https://images.unsplash.com/..."
+        />
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Article Cover Visual URL <span class="required-star">*</span></label>
+        <input
+          pInputText
+          formControlName="coverImage"
+          maxlength="500"
+          class="w-full"
+          [invalid]="isInvalid('coverImage')"
+          placeholder="https://images.unsplash.com/..."
+        />
+        @if (isInvalid('coverImage')) {
+          <div class="app-form-error">Cover visual URL is required</div>
+        }
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Executive Brief / Excerpt <span class="required-star">*</span></label>
+        <textarea
+          pInputText
+          rows="3"
+          formControlName="summary"
+          minlength="20"
+          maxlength="500"
+          class="w-full"
+          [invalid]="isInvalid('summary')"
+          placeholder="A compelling, luxury-toned summary to engage readers..."
+        ></textarea>
+        @if (isInvalid('summary')) {
+          @if (hasError('summary', 'required')) {
+            <div class="app-form-error">Summary excerpt is required</div>
+          } @else if (hasError('summary', 'minlength')) {
+            <div class="app-form-error">Summary excerpt must be at least 20 characters</div>
+          } @else if (hasError('summary', 'maxlength')) {
+            <div class="app-form-error">Summary excerpt cannot exceed 500 characters</div>
+          }
+        }
+      </div>
+
+      <div class="app-form-group mb-3">
+        <label class="app-form-label">Complete Editorial Narrative <span class="required-star">*</span></label>
+        <textarea
+          pInputText
+          rows="7"
+          formControlName="content"
+          minlength="50"
+          maxlength="20000"
+          class="w-full"
+          [invalid]="isInvalid('content')"
+          placeholder="Full publication body copy (supports multiple paragraphs)..."
+        ></textarea>
+        @if (isInvalid('content')) {
+          @if (hasError('content', 'required')) {
+            <div class="app-form-error">Article content is required</div>
+          } @else if (hasError('content', 'minlength')) {
+            <div class="app-form-error">Article content must be at least 50 characters</div>
+          } @else if (hasError('content', 'maxlength')) {
+            <div class="app-form-error">Article content cannot exceed 20,000 characters</div>
+          }
+        }
+      </div>
+
+      <div class="grid mb-2">
+        <div class="col-12 sm:col-7">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Search & Discovery Tags (Comma-separated)</label>
+            <input
+              pInputText
+              formControlName="tagsText"
+              maxlength="200"
+              class="w-full"
+              placeholder="Santorini, Yacht Charter, Sommelier"
+            />
+          </div>
+        </div>
+        <div class="col-12 sm:col-5">
+          <div class="app-form-group mb-0">
+            <label class="app-form-label">Publishing Status <span class="required-star">*</span></label>
+            <p-select
+              formControlName="status"
+              [options]="statusOptions"
+              optionLabel="label"
+              optionValue="value"
+              [invalid]="isInvalid('status')"
+              styleClass="w-full"
+            ></p-select>
+            @if (isInvalid('status')) {
+              <div class="app-form-error">Status is required</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 p-3 border-round-lg bg-amber-50 border-1 border-amber-200 flex align-items-center justify-content-between">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-star-fill text-amber-500"></i>
+          <div>
+            <span class="text-xs font-bold text-amber-900 block">Promote as Homepage Cover Story</span>
+            <span class="text-xs text-amber-700">Feature this story prominently on Consumer Website Hero / Gazette</span>
+          </div>
+        </div>
+        <input type="checkbox" formControlName="featured" class="w-1rem h-1rem cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        type="button"
+        pButton
+        label="Cancel"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        (click)="onCancel()"
+      ></button>
+      <button
+        type="submit"
+        pButton
+        [label]="isEditMode ? 'Save Changes' : 'Publish Guide'"
+        icon="pi pi-check"
+        class="p-button-primary p-button-sm border-round-lg font-semibold"
+        [loading]="saving()"
+      ></button>
+    </div>
+  </form>
+</div>

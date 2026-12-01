@@ -1,0 +1,339 @@
+<div class="dashboard-page">
+  <!-- Top Welcome Banner & Quick Date Selector -->
+  <div class="welcome-banner surface-card p-4 border-round-2xl border-1 border-100 shadow-1 mb-4 flex flex-column md:flex-row md:align-items-center md:justify-content-between gap-3">
+    <div>
+      <div class="flex align-items-center gap-2 mb-1">
+        <span class="inline-flex align-items-center gap-1 text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-1 border-round-md">
+          <i class="pi pi-verified"></i> Enterprise Operations Live
+        </span>
+        <span class="text-xs text-400">•</span>
+        <span class="text-xs text-500 font-semibold">Q4 Travel Peak Cycle</span>
+      </div>
+      <h2 class="text-2xl font-bold text-900 m-0 tracking-tight">Welcome back, Alexander Wright</h2>
+      <p class="text-xs text-500 mt-1 mb-0">Platform overview of VoyageCraft luxury itineraries, client reservations and real-time revenue pacing.</p>
+    </div>
+
+    <div class="flex align-items-center gap-2 flex-wrap">
+      <button pButton label="All Bookings" icon="pi pi-calendar-check" class="p-button-outlined p-button-secondary p-button-sm border-round-lg font-semibold" [routerLink]="['/admin/bookings']"></button>
+      <button pButton label="Inbound Requests (4)" icon="pi pi-inbox" class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1" [routerLink]="['/admin/booking-requests']"></button>
+    </div>
+  </div>
+
+  <!-- 6 SaaS Statistics Cards Grid -->
+  <div class="grid mb-4">
+    <!-- 1. Total Bookings -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Total Bookings</span>
+          <div class="kpi-icon-circle bg-teal-50 text-teal-700">
+            <i class="pi pi-calendar-check text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">{{ stats()?.totalBookings | number }}</div>
+          <div class="flex align-items-center gap-1 text-xs text-green-600 font-semibold mt-1">
+            <i class="pi pi-arrow-up"></i>
+            <span>+{{ stats()?.growthPercentage?.bookings }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Total Revenue -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Total Revenue</span>
+          <div class="kpi-icon-circle bg-emerald-50 text-emerald-700">
+            <i class="pi pi-wallet text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">${{ (stats()?.totalRevenue || 3482500) | number }}</div>
+          <div class="flex align-items-center gap-1 text-xs text-green-600 font-semibold mt-1">
+            <i class="pi pi-arrow-up"></i>
+            <span>+{{ stats()?.growthPercentage?.revenue }}% YoY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Total Customers -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Total Customers</span>
+          <div class="kpi-icon-circle bg-blue-50 text-blue-700">
+            <i class="pi pi-users text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">{{ stats()?.totalCustomers | number }}</div>
+          <div class="flex align-items-center gap-1 text-xs text-green-600 font-semibold mt-1">
+            <i class="pi pi-arrow-up"></i>
+            <span>+{{ stats()?.growthPercentage?.customers }}% new</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Active Tour Packages -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Active Tours</span>
+          <div class="kpi-icon-circle bg-amber-50 text-amber-700">
+            <i class="pi pi-map text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">{{ stats()?.activePackages || 48 }} Tours</div>
+          <div class="flex align-items-center gap-1 text-xs text-teal-700 font-semibold mt-1">
+            <i class="pi pi-map-marker"></i>
+            <span>{{ stats()?.totalDestinations || 6 }} Sanctuaries</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Pending Bookings -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Pending Bookings</span>
+          <div class="kpi-icon-circle bg-orange-50 text-orange-700">
+            <i class="pi pi-clock text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">{{ pendingBookingsCount() }} Pending</div>
+          <div class="flex align-items-center gap-1 text-xs text-orange-600 font-semibold mt-1">
+            <i class="pi pi-hourglass"></i>
+            <span>Action Required</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Cancellation Statistics -->
+    <div class="col-12 sm:col-6 lg:col-4 xl:col-2">
+      <div class="stat-kpi-card p-3 border-round-xl surface-card shadow-1 border-1 border-100 h-full flex flex-column justify-content-between">
+        <div class="flex justify-content-between align-items-start mb-2">
+          <span class="text-xs font-semibold text-500 uppercase tracking-wider">Cancellations</span>
+          <div class="kpi-icon-circle bg-red-50 text-red-700">
+            <i class="pi pi-times-circle text-sm"></i>
+          </div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-900 tracking-tight">{{ cancellationsCount() }} Claims</div>
+          <div class="flex align-items-center gap-1 text-xs text-slate-500 font-semibold mt-1">
+            <i class="pi pi-shield"></i>
+            <span>1.8% Low Ratio</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Analytics Charts Row -->
+  <div class="grid mb-4">
+    <!-- Chart 1: Revenue Analytics Chart -->
+    <div class="col-12 lg:col-7">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Revenue Analytics & Projections</h3>
+            <span class="text-xs text-500">Gross reservation volume comparison ($ in thousands)</span>
+          </div>
+          <span class="text-xs font-bold px-2 py-1 bg-teal-50 text-teal-800 border-round border-1 border-teal-100">
+            Current Fiscal 2026
+          </span>
+        </div>
+        <div style="height: 300px;">
+          @if (revenueChartData) {
+            <p-chart type="line" [data]="revenueChartData" [options]="revenueChartOptions" height="100%"></p-chart>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Booking Trends Chart -->
+    <div class="col-12 lg:col-5">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Booking Trends & Velocity</h3>
+            <span class="text-xs text-500">Monthly confirmation, pending & cancellation trends</span>
+          </div>
+          <a routerLink="/admin/reports-bookings" class="text-xs text-teal-700 font-bold hover:underline no-underline">
+            Reports →
+          </a>
+        </div>
+        <div style="height: 300px;">
+          @if (bookingTrendsChartData) {
+            <p-chart type="bar" [data]="bookingTrendsChartData" [options]="bookingTrendsChartOptions" height="100%"></p-chart>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popular Destinations & Top Selling Packages Row -->
+  <div class="grid mb-4">
+    <!-- Popular Destinations -->
+    <div class="col-12 lg:col-6">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Popular World Destinations</h3>
+            <span class="text-xs text-500">Top requested travel sanctuaries & guest ratings</span>
+          </div>
+          <a routerLink="/admin/destinations" class="text-xs text-teal-700 font-bold hover:underline no-underline">
+            View All →
+          </a>
+        </div>
+
+        <div class="flex flex-column gap-3">
+          @for (dest of popularDestinations(); track dest) {
+            <div
+              class="flex align-items-center justify-content-between p-2 surface-50 border-round-lg border-1 border-100 hover:surface-100 transition-colors"
+              >
+              <div class="flex align-items-center gap-3">
+                <img [src]="dest.image" [alt]="dest.name" class="w-3rem h-3rem border-round-lg object-cover shadow-1" />
+                <div>
+                  <span class="font-bold text-sm text-900 block">{{ dest.name }}</span>
+                  <span class="text-xs text-500">{{ dest.country }} • {{ dest.packagesCount }} Luxury Tours</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-bold text-amber-600 block">
+                  <i class="pi pi-star-fill text-xs"></i> {{ dest.rating }}
+                </span>
+                <span class="text-xs text-500">{{ dest.reviewCount }} reviews</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Selling Packages -->
+    <div class="col-12 lg:col-6">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Top Selling Tour Packages</h3>
+            <span class="text-xs text-500">Highest grossing curated journeys this quarter</span>
+          </div>
+          <a routerLink="/admin/packages" class="text-xs text-teal-700 font-bold hover:underline no-underline">
+            View Catalog →
+          </a>
+        </div>
+
+        <div class="flex flex-column gap-3">
+          @for (pkg of topSellingPackages(); track pkg) {
+            <div
+              class="flex align-items-center justify-content-between p-2 surface-50 border-round-lg border-1 border-100 hover:surface-100 transition-colors"
+              >
+              <div class="flex align-items-center gap-3">
+                <img [src]="pkg.thumbnail" [alt]="pkg.title" class="w-3rem h-3rem border-round-lg object-cover shadow-1" />
+                <div class="max-w-15rem">
+                  <span class="font-bold text-sm text-900 block truncate">{{ pkg.title }}</span>
+                  <span class="text-xs text-500">{{ pkg.durationDays }} Days • {{ pkg.destinationName }}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-bold text-teal-800 block">${{ pkg.price | number }}</span>
+                <span class="text-xs text-500">per traveler</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings Table & Customer Activity Timeline Row -->
+  <div class="grid mb-4">
+    <!-- Recent Bookings Table -->
+    <div class="col-12 lg:col-8">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Recent Bookings Ledger</h3>
+            <span class="text-xs text-500">Live reservation receipts processed across global clients</span>
+          </div>
+          <a routerLink="/admin/bookings" class="text-xs text-teal-700 font-bold hover:underline no-underline">
+            All Bookings →
+          </a>
+        </div>
+
+        <app-common-table
+          [dataSource]="recentBookings()"
+          [displayedColumns]="bookingColumns"
+          [paginator]="false"
+          [showActions]="false"
+          styleClass="p-datatable-sm p-datatable-striped"
+        >
+          <ng-template appTableCol="bookingNumber" let-b>
+            <span class="font-mono text-xs font-bold text-teal-700">{{ b.bookingNumber }}</span>
+          </ng-template>
+
+          <ng-template appTableCol="customerName" let-b>
+            <span class="font-bold text-xs text-900 block">{{ b.customerName }}</span>
+            <span class="text-xs text-400">{{ b.customerEmail }}</span>
+          </ng-template>
+
+          <ng-template appTableCol="destinationName" let-b>
+            <span class="text-xs font-semibold text-800">{{ b.destinationName }}</span>
+          </ng-template>
+
+          <ng-template appTableCol="travelDate" let-b>
+            <span class="text-xs text-500">{{ b.travelDate | date:'mediumDate' }}</span>
+          </ng-template>
+
+          <ng-template appTableCol="totalAmount" let-b>
+            <span class="text-xs font-bold text-900">${{ b.totalAmount | number }}</span>
+          </ng-template>
+
+          <ng-template appTableCol="status" let-b>
+            <p-tag [value]="b.status" [severity]="getStatusSeverity(b.status)" class="border-round-sm"></p-tag>
+          </ng-template>
+        </app-common-table>
+      </div>
+    </div>
+
+    <!-- Recent Customer Activities -->
+    <div class="col-12 lg:col-4">
+      <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100 h-full">
+        <div class="flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="m-0 text-base font-bold text-900 tracking-tight">Recent Client Activities</h3>
+            <span class="text-xs text-500">Real-time user audits & dispatches</span>
+          </div>
+          <span class="text-xs font-semibold text-teal-700">Live Feed</span>
+        </div>
+
+        <div class="activity-timeline flex flex-column gap-3">
+          @for (act of recentActivities(); track act) {
+            <div class="flex align-items-start gap-3">
+              <div class="activity-icon-bullet flex align-items-center justify-content-center flex-shrink-0 mt-1" [ngClass]="'bullet-' + act.severity">
+                <i [class]="act.icon + ' text-xs'"></i>
+              </div>
+              <div class="flex-1">
+                <span class="text-xs font-bold text-900 block line-height-2">{{ act.title }}</span>
+                <p class="text-xs text-500 m-0 mt-1">{{ act.description }}</p>
+                <div class="flex align-items-center gap-2 mt-1">
+                  <span class="text-xs text-400">{{ act.time }}</span>
+                  <span class="text-xs text-400">•</span>
+                  <span class="text-xs text-teal-700 font-semibold">System Audit</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

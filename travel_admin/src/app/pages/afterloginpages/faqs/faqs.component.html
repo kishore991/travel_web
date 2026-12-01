@@ -1,0 +1,85 @@
+<div class="faqs-page">
+  <app-common-page-header
+    title="Frequently Asked Questions (FAQs)"
+    subtitle="Manage travel insurance, VIP visas, booking rules, and payment policies"
+    icon="pi pi-question-circle"
+    breadcrumb="Support & Policies / Frequently Asked Questions"
+    [loading]="loading()"
+    (refresh)="loadFaqs()"
+  >
+    <button
+      pButton
+      label="New FAQ"
+      icon="pi pi-plus"
+      class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+      (click)="openFaqDialog('add')"
+    ></button>
+  </app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Total Policy FAQs" [value]="totalFaqs()" icon="pi pi-list" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Live Published" [value]="activeCount()" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Popular Questions" [value]="popularCount()" icon="pi pi-star" color="amber"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <!-- Main Table Card -->
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <div class="flex flex-wrap align-items-center gap-2">
+        <button
+          type="button"
+          class="category-filter-btn"
+          [class.active]="selectedCategory() === 'All'"
+          (click)="selectedCategory.set('All')"
+        >
+          All ({{ faqs().length }})
+        </button>
+        @for (opt of categoryOptions; track opt.value) {
+          <button
+            type="button"
+            class="category-filter-btn"
+            [class.active]="selectedCategory() === opt.value"
+            (click)="selectedCategory.set(opt.value)"
+          >
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+
+      <app-common-search
+        placeholder="Filter questions..."
+        [(query)]="globalFilter"
+        (search)="dt.filterGlobal($event, 'contains')"
+      ></app-common-search>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="filteredFaqs()"
+      [displayedColumns]="faqColumns"
+      [recordsLengthInput]="filteredFaqs().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="10"
+      [action]="4"
+      actionMode="emit"
+      [showStatusAction]="true"
+      [loading]="loading()"
+      [globalFilterFields]="['question', 'answer', 'category']"
+      emptyIcon="pi pi-question-circle"
+      emptyTitle="No FAQs found"
+      emptyMessage="Click 'New FAQ' to add policy guidelines, visa instructions, or insurance rules."
+      actionColWidth="130px"
+      (viewOutput)="previewFaq($event)"
+      (editOutput)="openFaqDialog('edit', $event)"
+      (deleteUserOutput)="deleteFaq($event)"
+      (statusOutput)="toggleStatus($event)"
+    />
+  </div>
+</div>
+

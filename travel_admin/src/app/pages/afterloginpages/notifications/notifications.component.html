@@ -1,0 +1,241 @@
+<div class="notifications-page p-4">
+  <!-- Page Header -->
+  <div class="flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <div class="flex align-items-center gap-2 mb-1">
+        <span class="text-xs uppercase font-bold text-teal-700 tracking-wider">System Operations</span>
+        <span class="text-xs text-400">•</span>
+        <span class="text-xs text-500 font-medium">Broadcasts & Telemetry</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold text-900 m-0">System Notifications & Operational Alerts</h1>
+      <p class="text-secondary text-sm m-0 mt-1">
+        Monitor broadcast dispatches, system logs and high-priority travel alerts
+      </p>
+    </div>
+
+    <div class="flex align-items-center gap-2 flex-wrap">
+      <button
+        pButton
+        type="button"
+        label="Mark All Read"
+        icon="pi pi-check"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg font-semibold"
+        (click)="markAllAsRead()"
+        [disabled]="unreadCount() === 0"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="Dispatch Broadcast Alert"
+        icon="pi pi-send"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openNotificationDialog('add')"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Metric Statistics Cards -->
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Unread Alerts</span>
+          <div class="flex align-items-baseline gap-2">
+            <span class="text-2xl font-bold text-900">{{ unreadCount() }}</span>
+            @if (unreadCount() > 0) {
+              <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2 py-0 border-round">Requires Action</span>
+            } @else {
+              <span class="text-xs font-bold bg-green-50 text-green-700 px-2 py-0 border-round">All Cleared</span>
+            }
+          </div>
+        </div>
+        <div class="stat-icon-box bg-amber-50 text-amber-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-bell text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Total Logged Dispatches</span>
+          <span class="text-2xl font-bold text-900">{{ totalCount() }}</span>
+        </div>
+        <div class="stat-icon-box bg-blue-50 text-blue-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-send text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Critical Tier Alerts</span>
+          <span class="text-2xl font-bold text-900">{{ criticalCount() }}</span>
+        </div>
+        <div class="stat-icon-box bg-red-50 text-red-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-exclamation-triangle text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 sm:col-6 lg:col-3">
+      <div class="stat-card surface-card p-3 border-round-xl border-1 border-200 shadow-sm flex align-items-center justify-content-between">
+        <div>
+          <span class="text-xs text-secondary font-medium block mb-1">Gateway & Uptime</span>
+          <div class="flex align-items-center gap-2">
+            <span class="text-2xl font-bold text-teal-800">99.98%</span>
+            <span class="text-xs font-bold bg-teal-50 text-teal-800 px-2 py-0 border-round">Healthy</span>
+          </div>
+        </div>
+        <div class="stat-icon-box bg-teal-50 text-teal-700 border-round-lg flex align-items-center justify-content-center">
+          <i class="pi pi-shield text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Container Card -->
+  <div class="surface-card border-round-2xl border-1 border-200 shadow-sm overflow-hidden">
+    <!-- Toolbar / Filters -->
+    <div class="p-3 border-bottom-1 border-200 flex flex-column md:flex-row md:align-items-center justify-content-between gap-3 surface-50">
+      <div class="flex align-items-center gap-2 flex-1 max-w-25rem">
+        <app-common-search
+          placeholder="Search headline, target or message..."
+          styleClass="w-full"
+          [(query)]="globalFilter"
+          (search)="dt.filterGlobal($event, 'contains')"
+        ></app-common-search>
+      </div>
+
+      <div class="flex align-items-center gap-2 flex-wrap">
+        <!-- Severity Filter -->
+        <p-select
+          [options]="[{ label: 'All Severities', value: 'All' }, ...severityOptions]"
+          [(ngModel)]="selectedSeverity"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter Severity"
+          styleClass="p-inputtext-sm w-11rem"
+        ></p-select>
+
+        <!-- Status Filter -->
+        <p-select
+          [options]="[{ label: 'All States', value: 'All' }, ...statusOptions]"
+          [(ngModel)]="selectedStatus"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter State"
+          styleClass="p-inputtext-sm w-10rem"
+        ></p-select>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-refresh"
+          class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+          (click)="loadData()"
+          [loading]="loading()"
+          pTooltip="Refresh Backend Telemetry"
+        ></button>
+      </div>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="filteredNotifications()"
+      [displayedColumns]="notificationColumns"
+      [recordsLengthInput]="filteredNotifications().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      [action]="4"
+      actionMode="emit"
+      [loading]="loading()"
+      [globalFilterFields]="['title', 'category', 'description', 'target']"
+      actionColWidth="8rem"
+      (rowClick)="openDetailsDialog($event)"
+      (viewOutput)="openDetailsDialog($event)"
+      (editOutput)="openNotificationDialog('edit', $event)"
+      (deleteUserOutput)="confirmDelete($event)"
+    >
+      <ng-template appTableCol="unread" let-item>
+        <button
+          type="button"
+          class="unread-toggle-btn border-none bg-transparent cursor-pointer p-1"
+          [pTooltip]="item.unread ? 'Mark as Read' : 'Mark as Unread'"
+          (click)="$event.stopPropagation(); toggleRead(item, $event)"
+        >
+          @if (item.unread) {
+            <span class="unread-dot bg-amber-500"></span>
+          } @else {
+            <span class="read-dot surface-400"></span>
+          }
+        </button>
+      </ng-template>
+
+      <ng-template appTableCol="severity" let-item>
+        <p-tag
+          [value]="item.severity"
+          [severity]="getSeverityBadge(item.severity)"
+          styleClass="text-xs uppercase font-bold px-2 py-0 border-round-sm"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableCol="title" let-item>
+        <div class="flex align-items-center gap-2">
+          <div class="item-icon-circle flex align-items-center justify-content-center flex-shrink-0" [ngClass]="'color-' + item.color">
+            <i [class]="item.icon"></i>
+          </div>
+          <div>
+            <span class="font-bold text-sm block" [class.text-900]="item.unread" [class.text-700]="!item.unread">
+              {{ item.title }}
+            </span>
+            <span class="text-xs text-500 block truncate" style="max-width: 320px;">
+              {{ item.description }}
+            </span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appTableCol="category" let-item>
+        <span class="text-xs font-semibold text-700">{{ item.category }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="target" let-item>
+        <span class="text-xs text-600 bg-surface-100 px-2 py-1 border-round font-medium">
+          <i class="pi pi-users text-xs mr-1 text-400"></i>{{ item.target || 'General Directorate' }}
+        </span>
+      </ng-template>
+
+      <ng-template appTableCol="date" let-item>
+        <span class="text-xs text-500">{{ item.date }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="status" let-item>
+        <p-tag
+          [value]="item.status"
+          [severity]="getStatusBadge(item.status)"
+          styleClass="text-xs font-medium"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="empty-state text-center py-5">
+          <i class="pi pi-bell-slash text-4xl text-300 mb-2"></i>
+          <h4 class="text-lg font-bold text-700 m-0">No Broadcast Alerts Found</h4>
+          <p class="text-xs text-400 m-0 mt-1">There are no operational alerts matching your filter criteria.</p>
+          <button
+            pButton
+            type="button"
+            label="Dispatch New Broadcast"
+            icon="pi pi-send"
+            class="p-button-sm p-button-outlined p-button-teal mt-3 font-semibold"
+            (click)="openNotificationDialog('add')"
+          ></button>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+
+</div>
+

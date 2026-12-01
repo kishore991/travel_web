@@ -1,0 +1,9 @@
+.settings-admin-page {
+  .active-tab {
+    background-color: var(--p-primary-50, #f0fdfa) !important;
+    color: var(--p-primary-color, #0f766e) !important;
+    font-weight: 700 !important;
+    border-left: 4px solid var(--p-primary-color, #0f766e) !important;
+    border-radius: 0 8px 8px 0 !important;
+  }
+}

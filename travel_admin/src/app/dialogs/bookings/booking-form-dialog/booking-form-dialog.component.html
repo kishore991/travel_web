@@ -1,0 +1,148 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ isEditMode ? 'Edit Expedition Reservation' : 'Register Manual Reservation' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="p-fluid">
+    <div class="modal_body">
+      <div class="font-bold text-xs uppercase text-teal-800 tracking-wider mb-2">Lead Traveler Contact</div>
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Full Name <span class="text-red-500">*</span></label>
+          <input pInputText type="text" formControlName="customerName" minlength="2" maxlength="60" [invalid]="isInvalid('customerName')" placeholder="e.g. Sir Arthur Sterling" class="w-full" />
+          @if (isInvalid('customerName')) {
+            @if (hasError('customerName', 'required')) {
+              <div class="app-form-error">Customer name is required</div>
+            } @else if (hasError('customerName', 'minlength')) {
+              <div class="app-form-error">Customer name must be at least 2 characters</div>
+            } @else if (hasError('customerName', 'maxlength')) {
+              <div class="app-form-error">Customer name cannot exceed 60 characters</div>
+            }
+          }
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Email Address <span class="text-red-500">*</span></label>
+          <input pInputText type="email" formControlName="customerEmail" maxlength="100" [invalid]="isInvalid('customerEmail')" placeholder="guest@voyagecraft.com" class="w-full" />
+          @if (isInvalid('customerEmail')) {
+            @if (hasError('customerEmail', 'required')) {
+              <div class="app-form-error">Valid email address is required</div>
+            } @else if (hasError('customerEmail', 'email')) {
+              <div class="app-form-error">Please enter a valid email</div>
+            } @else if (hasError('customerEmail', 'maxlength')) {
+              <div class="app-form-error">Email cannot exceed 100 characters</div>
+            }
+          }
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Phone Number <span class="text-red-500">*</span></label>
+          <input pInputText type="text" formControlName="customerPhone" minlength="7" maxlength="25" [invalid]="isInvalid('customerPhone')" placeholder="+1 (555) 000-1234" class="w-full" />
+          @if (isInvalid('customerPhone')) {
+            @if (hasError('customerPhone', 'required')) {
+              <div class="app-form-error">Phone number is required</div>
+            } @else if (hasError('customerPhone', 'minlength')) {
+              <div class="app-form-error">Phone number must be at least 7 characters</div>
+            } @else if (hasError('customerPhone', 'maxlength')) {
+              <div class="app-form-error">Phone number cannot exceed 25 characters</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="font-bold text-xs uppercase text-teal-800 tracking-wider mb-2">Expedition Details</div>
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-6">
+          <label class="font-bold text-xs text-700 block mb-1">Expedition Package <span class="text-red-500">*</span></label>
+          @if (packages.length > 0) {
+            <p-select
+              formControlName="packageId"
+              [options]="packages"
+              optionLabel="title"
+              optionValue="id"
+              placeholder="Select Luxury Tour"
+              (onChange)="onPkgSelect($event.value)"
+              [invalid]="isInvalid('packageId')"
+              styleClass="w-full"
+            ></p-select>
+          } @else {
+            <input pInputText type="text" formControlName="packageTitle" [invalid]="isInvalid('packageTitle')" class="w-full" />
+          }
+          @if (isInvalid('packageId') || isInvalid('packageTitle')) {
+            <div class="app-form-error">Package selection is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-6">
+          <label class="font-bold text-xs text-700 block mb-1">Destination Name <span class="text-red-500">*</span></label>
+          <input pInputText type="text" formControlName="destinationName" [invalid]="isInvalid('destinationName')" class="w-full" />
+          @if (isInvalid('destinationName')) {
+            <div class="app-form-error">Destination name is required</div>
+          }
+        </div>
+      </div>
+
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Travel Date <span class="text-red-500">*</span></label>
+          <input pInputText type="date" formControlName="travelDate" [invalid]="isInvalid('travelDate')" class="w-full" />
+          @if (isInvalid('travelDate')) {
+            <div class="app-form-error">Travel date is required</div>
+          }
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Travelers Count <span class="text-red-500">*</span></label>
+          <input pInputText type="number" formControlName="travelersCount" min="1" max="50" [invalid]="isInvalid('travelersCount')" class="w-full" />
+          @if (isInvalid('travelersCount')) {
+            @if (hasError('travelersCount', 'required')) {
+              <div class="app-form-error">Travelers count is required</div>
+            } @else if (hasError('travelersCount', 'min')) {
+              <div class="app-form-error">Minimum 1 traveler required</div>
+            } @else if (hasError('travelersCount', 'max')) {
+              <div class="app-form-error">Maximum 50 travelers allowed</div>
+            }
+          }
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Total Fee ($) <span class="text-red-500">*</span></label>
+          <input pInputText type="number" formControlName="totalAmount" min="1" max="1000000" [invalid]="isInvalid('totalAmount')" class="w-full" />
+          @if (isInvalid('totalAmount')) {
+            @if (hasError('totalAmount', 'required')) {
+              <div class="app-form-error">Total amount is required</div>
+            } @else if (hasError('totalAmount', 'min')) {
+              <div class="app-form-error">Amount must be at least $1</div>
+            } @else if (hasError('totalAmount', 'max')) {
+              <div class="app-form-error">Amount cannot exceed $1,000,000</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="font-bold text-xs uppercase text-teal-800 tracking-wider mb-2">Accounting & Triage</div>
+      <div class="grid mb-3">
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Payment Method</label>
+          <p-select formControlName="paymentMethod" [options]="paymentMethodOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Payment Status</label>
+          <p-select formControlName="paymentStatus" [options]="paymentStatusOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+        </div>
+        <div class="col-12 sm:col-4">
+          <label class="font-bold text-xs text-700 block mb-1">Booking Status</label>
+          <p-select formControlName="bookingStatus" [options]="statusOptions" optionLabel="label" optionValue="value" styleClass="w-full"></p-select>
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <label class="font-bold text-xs text-700 block mb-1">Special Concierge Requests</label>
+        <textarea pInputText rows="3" formControlName="specialRequests" maxlength="500" placeholder="Dietary protocols, private aviation tail number, VIP suite upgrades..." class="w-full"></textarea>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton type="button" label="Cancel" class="p-button-text p-button-secondary p-button-sm" (click)="onCancel()"></button>
+      <button pButton type="submit" [label]="isEditMode ? 'Save Changes' : 'Confirm & Register'" icon="pi pi-check" class="p-button-primary p-button-sm font-semibold shadow-1" [loading]="saving()"></button>
+    </div>
+  </form>
+</div>

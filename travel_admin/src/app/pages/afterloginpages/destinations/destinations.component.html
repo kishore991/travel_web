@@ -1,0 +1,53 @@
+<div class="destinations-page">
+  <app-common-page-header
+    title="Curated Global Sanctuaries"
+    subtitle="Design, publish, and oversee private luxury destinations, private islands and retreats"
+    icon="pi pi-map-marker"
+    breadcrumb="Travel Management / Destinations"
+    [loading]="loading()"
+    (refresh)="loadDestinations()"
+  >
+    <button
+      pButton
+      label="New Destination"
+      icon="pi pi-plus"
+      class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+      (click)="openDestinationDialog('add')"
+    ></button>
+  </app-common-page-header>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search
+        placeholder="Search destinations, countries, regions..."
+        [(query)]="globalFilter"
+        (search)="dt.filterGlobal($event, 'contains')"
+      ></app-common-search>
+      <div class="flex align-items-center gap-2 w-full sm:w-auto justify-content-end">
+        <span class="text-xs text-500 font-semibold">Total {{ destinations().length }} Destinations</span>
+      </div>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="destinations()"
+      [displayedColumns]="destinationColumns"
+      [recordsLengthInput]="destinations().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="6"
+      [action]="4"
+      actionMode="emit"
+      [showStatusAction]="true"
+      [loading]="loading()"
+      [globalFilterFields]="['name', 'country', 'region', 'category']"
+      emptyIcon="pi pi-map"
+      emptyTitle="No destinations found"
+      emptyMessage="Try adjusting your search criteria or add a new sanctuary."
+      actionColWidth="120px"
+      (viewOutput)="viewDetails($event)"
+      (editOutput)="openDestinationDialog('edit', $event)"
+      (deleteUserOutput)="deleteDestination($event)"
+      (statusOutput)="toggleStatus($event)"
+    />
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<div class="page-container">
+  <app-common-page-header
+    title="Transactions & Escrow Payments"
+    subtitle="Audit client payments, multi-currency wires, luxury escrow holdings and merchant settlements"
+    icon="pi pi-wallet"
+    breadcrumb="Business Management / Payments"
+    (refresh)="loadData()"
+  ></app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Processed Volume" [value]="totalVolume()" icon="pi pi-wallet" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Settled Cases" [value]="settledCount()" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Total Records" [value]="totalTransactions()" icon="pi pi-receipt" color="blue"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Chargeback Rate" value="0.00%" icon="pi pi-shield" color="amber"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search placeholder="Search transactions..." [(query)]="searchTerm"></app-common-search>
+      <span class="text-xs text-500 font-semibold">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+      emptyIcon="pi pi-wallet"
+      emptyTitle="No payment records"
+      emptyMessage="No transactions match your search criteria."
+    >
+      <ng-template appTableCol="actions" let-item>
+        <div class="flex align-items-center justify-content-center gap-1">
+          <button
+            pButton
+            icon="pi pi-file-pdf"
+            class="p-button-text p-button-rounded p-button-sm text-red-600 hover:surface-100"
+            title="Download Receipt"
+            (click)="downloadReceipt(item)"
+          ></button>
+        </div>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="flex flex-column align-items-center justify-content-center py-4">
+          <i class="pi pi-wallet text-5xl text-300 mb-3"></i>
+          <h3 class="text-base font-bold text-700 m-0">No payment records</h3>
+          <p class="text-xs text-400 mt-1 mb-3">No transactions match your search criteria.</p>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>

@@ -1,0 +1,32 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Consumer Accordion Simulation</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (faq) {
+    <div class="modal_body">
+      <div class="preview-faq-box p-4 border-round-xl surface-50 border-1 border-200">
+        <div class="flex align-items-center justify-content-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-1 border-round-md">
+            {{ faq.category }}
+          </span>
+          <span class="text-xs text-500 font-mono">Order #{{ faq.order }}</span>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-900 m-0 mb-3 line-height-2 flex align-items-start gap-2">
+          <i class="pi pi-question text-teal-600 mt-1"></i>
+          <span>{{ faq.question }}</span>
+        </h3>
+        <div class="p-3 border-round-lg surface-card border-left-3 border-teal-600 text-xs sm:text-sm text-700 line-height-3">
+          {{ faq.answer }}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Close Preview" class="p-button-outlined p-button-sm border-round-lg" (click)="onClose()"></button>
+    </div>
+  }
+</div>

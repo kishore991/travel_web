@@ -1,0 +1,91 @@
+<div class="packages-page">
+  <app-common-page-header
+    title="Curated Tour Packages"
+    subtitle="Craft bespoke luxury itineraries and multi-day travel experiences"
+    icon="pi pi-map"
+    breadcrumb="Travel Management / Tour Packages"
+    [loading]="loading()"
+    (refresh)="loadData()"
+    refreshTooltip="Refresh from API"
+  >
+    @if (canCreate()) {
+      <button
+        pButton
+        label="Add New Product"
+        icon="pi pi-plus"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openPackage('add')"
+      ></button>
+    }
+  </app-common-page-header>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search
+        placeholder="Search tour packages, destinations..."
+        [(query)]="globalFilter"
+        (search)="dt.filterGlobal($event, 'contains')"
+      ></app-common-search>
+      <div class="flex align-items-center gap-2 w-full sm:w-auto justify-content-end">
+        <span class="text-xs text-500 font-semibold">Total {{ packages().length }} Packages</span>
+      </div>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="packages()"
+      [displayedColumns]="packageColumns"
+      [recordsLengthInput]="packages().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="6"
+      [loading]="loading()"
+      [globalFilterFields]="['title', 'destinationName', 'country', 'category']"
+      emptyIcon="pi pi-compass"
+      emptyTitle="No tour packages found"
+      emptyMessage="Try adjusting your search criteria or create a new package."
+      actionColWidth="120px"
+    >
+      <ng-template appTableCol="title" let-pkg>
+        <div class="flex align-items-center gap-2">
+          <img [src]="pkg.thumbnail" [alt]="pkg.title" class="w-3rem h-2rem border-round object-cover shadow-1" />
+          <div>
+            <span class="font-bold text-xs text-900 block">{{ pkg.title }}</span>
+            <span class="text-xs text-500">{{ pkg.category }}</span>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appTableCol="destinationName" let-pkg>
+        <span class="text-xs font-semibold text-700 block">{{ pkg.destinationName }}</span>
+        <span class="text-xs text-400">{{ pkg.country }}</span>
+      </ng-template>
+
+      <ng-template appTableCol="durationDays" let-pkg>
+        <span class="text-xs text-700">{{ pkg.durationDays }}D / {{ pkg.durationNights }}N</span>
+      </ng-template>
+
+      <ng-template appTableCol="status" let-pkg>
+        <p-tag
+          [value]="pkg.status"
+          [severity]="pkg.status === 'Active' ? 'success' : 'danger'"
+          class="border-round-sm"
+          [class.cursor-pointer]="canEdit()"
+          (click)="canEdit() ? toggleStatus(pkg) : null"
+          [pTooltip]="canEdit() ? 'Click to toggle Active/Inactive' : undefined"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableCol="actions" let-pkg>
+        <div class="flex align-items-center justify-content-center gap-1">
+          <button pButton icon="pi pi-eye" class="p-button-text p-button-rounded p-button-sm text-teal-700" (click)="viewDetails(pkg)" pTooltip="View Details"></button>
+          @if (canEdit()) {
+            <button pButton icon="pi pi-pencil" class="p-button-text p-button-rounded p-button-sm text-blue-600" (click)="openPackage('edit', pkg)" pTooltip="Edit Package"></button>
+          }
+          @if (canDelete()) {
+            <button pButton icon="pi pi-trash" class="p-button-text p-button-rounded p-button-sm text-red-600" (click)="deletePackage(pkg)" pTooltip="Delete Package"></button>
+          }
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>

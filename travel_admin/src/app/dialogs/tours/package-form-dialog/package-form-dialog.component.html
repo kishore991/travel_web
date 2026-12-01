@@ -1,0 +1,152 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ isEditMode ? 'Edit Expedition Package' : 'Create New Luxury Tour Package' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal_body">
+      <div class="grid">
+        <div class="col-12 sm:col-8 app-form-group">
+          <label class="app-form-label">Package Title <span class="required-star">*</span></label>
+          <input type="text" formControlName="title" minlength="5" maxlength="120" pInputText [invalid]="isInvalid('title')" placeholder="e.g. Serengeti Private Aviation Safari" class="w-full" />
+          @if (isInvalid('title')) {
+            @if (hasError('title', 'required')) {
+              <div class="app-form-error">Package title is required</div>
+            } @else if (hasError('title', 'minlength')) {
+              <div class="app-form-error">Package title must be at least 5 characters</div>
+            } @else if (hasError('title', 'maxlength')) {
+              <div class="app-form-error">Package title cannot exceed 120 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 sm:col-4 app-form-group">
+          <label class="app-form-label">Subtitle / Tagline <span class="required-star">*</span></label>
+          <input type="text" formControlName="subtitle" minlength="5" maxlength="120" pInputText [invalid]="isInvalid('subtitle')" placeholder="e.g. Ultra Luxury Escape" class="w-full" />
+          @if (isInvalid('subtitle')) {
+            @if (hasError('subtitle', 'required')) {
+              <div class="app-form-error">Subtitle is required</div>
+            } @else if (hasError('subtitle', 'minlength')) {
+              <div class="app-form-error">Subtitle must be at least 5 characters</div>
+            } @else if (hasError('subtitle', 'maxlength')) {
+              <div class="app-form-error">Subtitle cannot exceed 120 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Linked Destination Sanctuary <span class="required-star">*</span></label>
+          <p-select formControlName="destinationId" [options]="destinationOptions" optionLabel="label" optionValue="value" placeholder="Select Destination" [invalid]="isInvalid('destinationId')" styleClass="w-full"></p-select>
+          @if (isInvalid('destinationId')) {
+            <div class="app-form-error">Destination is required</div>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 app-form-group">
+          <label class="app-form-label">Experience Category <span class="required-star">*</span></label>
+          <p-select formControlName="category" [options]="categories" placeholder="Select Category" [invalid]="isInvalid('category')" styleClass="w-full"></p-select>
+          @if (isInvalid('category')) {
+            <div class="app-form-error">Category is required</div>
+          }
+        </div>
+
+        <div class="col-12 md:col-3 app-form-group">
+          <label class="app-form-label">Fee ($) <span class="required-star">*</span></label>
+          <input type="number" formControlName="price" min="1" max="1000000" pInputText [invalid]="isInvalid('price')" class="w-full" />
+          @if (isInvalid('price')) {
+            @if (hasError('price', 'required')) {
+              <div class="app-form-error">Price is required</div>
+            } @else if (hasError('price', 'min')) {
+              <div class="app-form-error">Price must be at least $1</div>
+            } @else if (hasError('price', 'max')) {
+              <div class="app-form-error">Price cannot exceed $1,000,000</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-3 app-form-group">
+          <label class="app-form-label">Duration Days <span class="required-star">*</span></label>
+          <input type="number" formControlName="durationDays" min="1" max="365" pInputText [invalid]="isInvalid('durationDays')" class="w-full" />
+          @if (isInvalid('durationDays')) {
+            @if (hasError('durationDays', 'required')) {
+              <div class="app-form-error">Valid days required</div>
+            } @else if (hasError('durationDays', 'min')) {
+              <div class="app-form-error">Minimum duration is 1 day</div>
+            } @else if (hasError('durationDays', 'max')) {
+              <div class="app-form-error">Maximum duration is 365 days</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-3 app-form-group">
+          <label class="app-form-label">Nights <span class="required-star">*</span></label>
+          <input type="number" formControlName="durationNights" min="0" max="365" pInputText [invalid]="isInvalid('durationNights')" class="w-full" />
+          @if (isInvalid('durationNights')) {
+            @if (hasError('durationNights', 'required')) {
+              <div class="app-form-error">Nights is required</div>
+            } @else if (hasError('durationNights', 'min')) {
+              <div class="app-form-error">Nights cannot be negative</div>
+            } @else if (hasError('durationNights', 'max')) {
+              <div class="app-form-error">Maximum nights is 365</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 md:col-3 app-form-group">
+          <label class="app-form-label">Max Group <span class="required-star">*</span></label>
+          <input type="number" formControlName="groupSizeMax" min="1" max="500" pInputText [invalid]="isInvalid('groupSizeMax')" class="w-full" />
+          @if (isInvalid('groupSizeMax')) {
+            @if (hasError('groupSizeMax', 'required')) {
+              <div class="app-form-error">Max group is required</div>
+            } @else if (hasError('groupSizeMax', 'min')) {
+              <div class="app-form-error">Group size must be at least 1</div>
+            } @else if (hasError('groupSizeMax', 'max')) {
+              <div class="app-form-error">Maximum group size is 500</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Hero Cover Image URL <span class="required-star">*</span></label>
+          <input type="text" formControlName="thumbnail" maxlength="500" pInputText [invalid]="isInvalid('thumbnail')" placeholder="https://..." class="w-full" />
+          @if (isInvalid('thumbnail')) {
+            <div class="app-form-error">Cover image URL is required</div>
+          }
+        </div>
+
+        <div class="col-12 app-form-group">
+          <label class="app-form-label">Itinerary Overview & Luxury Narrative <span class="required-star">*</span></label>
+          <textarea formControlName="description" minlength="20" maxlength="3000" pInputText rows="3" [invalid]="isInvalid('description')" placeholder="Provide complete expedition synopsis..." class="w-full"></textarea>
+          @if (isInvalid('description')) {
+            @if (hasError('description', 'required')) {
+              <div class="app-form-error">Itinerary description is required</div>
+            } @else if (hasError('description', 'minlength')) {
+              <div class="app-form-error">Itinerary description must be at least 20 characters</div>
+            } @else if (hasError('description', 'maxlength')) {
+              <div class="app-form-error">Itinerary description cannot exceed 3,000 characters</div>
+            }
+          }
+        </div>
+
+        <div class="col-12 flex align-items-center gap-4">
+          <div class="flex align-items-center gap-2">
+            <p-checkbox formControlName="featured" [binary]="true" inputId="pkgFeatured"></p-checkbox>
+            <label for="pkgFeatured" class="text-sm font-medium text-800 cursor-pointer">Promote as Homepage Feature</label>
+          </div>
+          <div class="flex align-items-center gap-2">
+            <p-checkbox formControlName="bestSeller" [binary]="true" inputId="pkgBestSeller"></p-checkbox>
+            <label for="pkgBestSeller" class="text-sm font-medium text-800 cursor-pointer">Best Seller</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onCancel()"></button>
+      <button pButton type="submit" label="Save Expedition Package" icon="pi pi-check" [loading]="saving()" class="p-button-primary p-button-sm border-round-lg font-semibold"></button>
+    </div>
+  </form>
+</div>

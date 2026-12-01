@@ -1,0 +1,101 @@
+<aside class="sidebar-wrapper" [class.collapsed]="collapsed()">
+
+  <!-- Brand Header -->
+  <div class="sidebar-brand-header flex align-items-center justify-content-between p-3 border-bottom-1 border-white-alpha-10">
+    <a routerLink="/admin/dashboard" class="flex align-items-center gap-3 no-underline">
+      <div class="brand-logo-icon flex align-items-center justify-content-center shadow-2">
+        <i class="pi pi-compass text-white text-lg"></i>
+      </div>
+      @if (!collapsed()) {
+        <div class="brand-title-wrap">
+          <span class="brand-name block font-serif font-bold text-white text-base tracking-wide">VoyageCraft</span>
+          <span class="brand-tagline block text-200 text-xs font-semibold uppercase tracking-wider">Luxury Admin</span>
+        </div>
+      }
+    </a>
+
+    <button
+      type="button"
+      class="collapse-toggle-btn flex align-items-center justify-content-center"
+      (click)="toggleCollapse.emit()"
+      [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+      <i class="pi" [class.pi-angle-left]="!collapsed()" [class.pi-angle-right]="collapsed()"></i>
+    </button>
+  </div>
+
+  <!-- Navigation Sections Container -->
+  <div class="sidebar-scrollable-nav custom-scrollbar">
+    @for (section of sections(); track section.title) {
+      <div class="nav-section-group mb-3">
+        <!-- Section Title -->
+        @if (!collapsed()) {
+          <div class="section-title px-3 pt-2 pb-1 text-400 font-bold uppercase tracking-wider text-xs">
+            {{ section.title }}
+          </div>
+        }
+        @if (collapsed()) {
+          <div class="section-divider my-2 border-top-1 border-white-alpha-10"></div>
+        }
+        <!-- Section Items -->
+        <div class="nav-items-list px-2 flex flex-column gap-1">
+          @for (item of section.items; track item) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.route === '/admin/dashboard' }"
+              (click)="navigateItem.emit()"
+              class="nav-link-item flex align-items-center gap-3 px-3 py-2 border-round-lg text-slate-300 no-underline transition-colors transition-duration-150"
+              [pTooltip]="collapsed() ? item.label : undefined"
+              tooltipPosition="right"
+              >
+              <div class="nav-icon-container flex align-items-center justify-content-center">
+                <i [class]="item.icon + ' text-base'"></i>
+              </div>
+              @if (!collapsed()) {
+                <span class="nav-label text-sm font-medium flex-1 white-space-nowrap overflow-hidden text-overflow-ellipsis">
+                  {{ item.label }}
+                </span>
+              }
+              @if (item.badge && !collapsed()) {
+                <span
+                  class="nav-badge text-xs px-2 py-0 border-round-md font-semibold"
+                  [ngClass]="item.badgeColor === 'amber' ? 'badge-amber' : item.badgeColor === 'red' ? 'badge-red' : item.badgeColor === 'teal' ? 'badge-teal' : 'badge-slate'"
+                  >
+                  {{ item.badge }}
+                </span>
+              }
+            </a>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- User Profile Quick Bar (Bottom) -->
+  @if (!collapsed()) {
+    <div class="sidebar-footer-bar p-3 border-top-1 border-white-alpha-10 flex align-items-center gap-3">
+      <div class="footer-avatar relative">
+        <img
+          [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'"
+          [alt]="currentUser()?.name || 'Administrator'"
+          class="w-2rem h-2rem border-circle object-cover"
+          />
+        <span class="online-indicator"></span>
+      </div>
+      <div class="footer-user-info flex-1 overflow-hidden">
+        <span class="text-xs font-bold text-white block white-space-nowrap text-overflow-ellipsis">{{ currentUser()?.name || 'Alexander Wright' }}</span>
+        <span class="text-xs text-300 block">{{ currentUser()?.role || 'Super Admin' }}</span>
+      </div>
+      @if (currentUser()?.role === 'Super Admin') {
+        <a routerLink="/admin/settings" class="text-300 hover:text-white transition-colors" title="Settings">
+          <i class="pi pi-cog text-sm"></i>
+        </a>
+      }
+      <button (click)="logout()" class="text-300 hover:text-red-400 bg-transparent border-none cursor-pointer p-0 transition-colors flex align-items-center" title="Sign Out">
+        <i class="pi pi-sign-out text-sm"></i>
+      </button>
+    </div>
+  }
+</aside>

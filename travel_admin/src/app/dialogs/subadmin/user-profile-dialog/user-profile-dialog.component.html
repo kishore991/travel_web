@@ -1,0 +1,41 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Administrator Profile</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (user; as u) {
+    <div class="modal_body">
+      <div class="p-2 text-center">
+        <img [src]="u.avatar" [alt]="u.name" class="w-5rem h-5rem border-circle object-cover shadow-2 mb-3" />
+        <h3 class="m-0 text-xl font-bold text-900">{{ u.name }}</h3>
+        <span class="text-xs text-500 block mb-2">{{ u.email }} • {{ u.phone }}</span>
+        <div class="flex align-items-center justify-content-center gap-2 mb-4">
+          <span class="role-badge px-3 py-1 border-round-md text-xs font-bold" [ngClass]="'role-' + u.roleId">{{ u.roleName }}</span>
+          <p-tag [value]="u.status" [severity]="u.status === 'Active' ? 'success' : 'danger'"></p-tag>
+        </div>
+
+        <div class="surface-100 p-3 border-round-xl text-left text-xs line-height-3">
+          <div class="flex justify-content-between mb-1">
+            <span class="text-500">Department:</span>
+            <strong class="text-900">{{ u.department }}</strong>
+          </div>
+          <div class="flex justify-content-between mb-1">
+            <span class="text-500">Last Access:</span>
+            <strong class="text-teal-800">{{ u.lastLogin }}</strong>
+          </div>
+          <div class="flex justify-content-between">
+            <span class="text-500">Account Enrolled:</span>
+            <strong class="text-900">{{ u.createdAt }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Close Profile" class="p-button-outlined p-button-secondary p-button-sm border-round-lg w-full" (click)="onClose()"></button>
+    </div>
+  }
+</div>

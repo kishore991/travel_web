@@ -1,0 +1,34 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Operational Notice Dossier</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (notification; as n) {
+    <div class="modal_body">
+      <div class="flex align-items-center gap-3 mb-3 p-3 surface-100 border-round-xl">
+        <div class="w-3rem h-3rem border-round-lg flex align-items-center justify-content-center bg-teal-600 text-white">
+          <i class="pi pi-bell text-xl"></i>
+        </div>
+        <div>
+          <h4 class="m-0 text-base font-bold text-900">{{ n.title }}</h4>
+          <span class="text-xs text-500">{{ n.type }} • {{ n.date }}</span>
+        </div>
+      </div>
+      <p class="text-xs text-700 line-height-3 surface-50 p-3 border-round-lg border-1 border-200 mb-3">{{ n.description }}</p>
+      <div class="flex align-items-center justify-content-between text-xs text-500">
+        <span>Target: <strong class="text-900">{{ n.target || 'All Staff' }}</strong></span>
+        <div class="flex gap-2">
+          <p-tag [value]="n.severity" [severity]="severityBadge"></p-tag>
+          <p-tag [value]="n.status" [severity]="statusBadge"></p-tag>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Dismiss Dossier" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onClose()"></button>
+    </div>
+  }
+</div>

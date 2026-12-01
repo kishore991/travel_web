@@ -1,0 +1,101 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ isEditMode ? 'Edit Category' : 'Create Category' }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="modal_body">
+      <div class="mb-3">
+        <label class="block font-bold mb-1 text-sm text-900">Name <span class="text-red-500">*</span></label>
+        <input pInputText type="text" formControlName="name" minlength="2" maxlength="60" placeholder="Category Name" class="w-full" [invalid]="isInvalid('name')" />
+        @if (isInvalid('name')) {
+          @if (hasError('name', 'required')) {
+            <div class="app-form-error">Category name is required</div>
+          } @else if (hasError('name', 'minlength')) {
+            <div class="app-form-error">Category name must be at least 2 characters</div>
+          } @else if (hasError('name', 'maxlength')) {
+            <div class="app-form-error">Category name cannot exceed 60 characters</div>
+          }
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="block font-bold mb-1 text-sm text-900">Slug <span class="text-red-500">*</span></label>
+        <input pInputText type="text" formControlName="slug" minlength="2" maxlength="60" placeholder="category-slug" class="w-full" [invalid]="isInvalid('slug')" />
+        @if (isInvalid('slug')) {
+          @if (hasError('slug', 'required')) {
+            <div class="app-form-error">Category slug is required</div>
+          } @else if (hasError('slug', 'minlength')) {
+            <div class="app-form-error">Category slug must be at least 2 characters</div>
+          } @else if (hasError('slug', 'maxlength')) {
+            <div class="app-form-error">Category slug cannot exceed 60 characters</div>
+          }
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="block font-bold mb-1 text-sm text-900">Description <span class="text-red-500">*</span></label>
+        <input pInputText type="text" formControlName="description" minlength="10" maxlength="500" placeholder="Short description" class="w-full" [invalid]="isInvalid('description')" />
+        @if (isInvalid('description')) {
+          @if (hasError('description', 'required')) {
+            <div class="app-form-error">Category description is required</div>
+          } @else if (hasError('description', 'minlength')) {
+            <div class="app-form-error">Category description must be at least 10 characters</div>
+          } @else if (hasError('description', 'maxlength')) {
+            <div class="app-form-error">Category description cannot exceed 500 characters</div>
+          }
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="block font-bold mb-1 text-sm text-900">Icon <span class="text-red-500">*</span></label>
+        <p-select
+          formControlName="icon"
+          [options]="availableIcons"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select Icon"
+          class="w-full"
+          styleClass="w-full"
+          [invalid]="isInvalid('icon')"
+        >
+          <ng-template let-opt #item>
+            <div class="flex align-items-center gap-2">
+              <i [class]="opt.value"></i>
+              <span>{{ opt.label }}</span>
+            </div>
+          </ng-template>
+        </p-select>
+        @if (isInvalid('icon')) {
+          <div class="app-form-error">Category icon is required</div>
+        }
+      </div>
+
+      <div class="flex align-items-center gap-2 mb-2">
+        <p-checkbox formControlName="active" [binary]="true" inputId="active"></p-checkbox>
+        <label for="active" class="text-sm font-medium text-800 cursor-pointer">Active Category</label>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        (click)="onCancel()"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="Save"
+        icon="pi pi-check"
+        class="p-button-primary p-button-sm border-round-lg font-semibold"
+        [loading]="saving()"
+      ></button>
+    </div>
+  </form>
+</div>

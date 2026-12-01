@@ -1,0 +1,39 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Hero Slide Website Simulation</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (banner) {
+    <div class="modal_body">
+      <div class="preview-hero-container relative border-round-xl overflow-hidden shadow-3 mb-3">
+        <img [src]="banner.imageUrl" [alt]="banner.title" class="w-full h-22rem object-cover block" />
+        <div class="preview-hero-overlay absolute inset-0 flex flex-column justify-content-center p-5">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-300 mb-2">
+            ★ {{ banner.badge }}
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white m-0 line-height-2 mb-3" style="max-width: 600px;">
+            {{ banner.title }}
+          </h2>
+          <p class="text-sm text-100 m-0 line-height-3 mb-4" style="max-width: 540px;">
+            {{ banner.subtitle }}
+          </p>
+          <div>
+            <span class="inline-flex align-items-center gap-2 px-4 py-2 border-round-xl bg-teal-600 text-white font-bold text-xs shadow-2">
+              {{ banner.ctaText }} →
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal_footer">
+      <span class="text-xs text-500 mr-auto">
+        Slide Order: <strong class="text-900">#{{ banner.order }}</strong> | Status: <strong [class.text-emerald-700]="banner.status === 'Active'">{{ banner.status }}</strong>
+      </span>
+      <button pButton label="Close Preview" class="p-button-outlined p-button-sm border-round-lg" (click)="onClose()"></button>
+    </div>
+  }
+</div>

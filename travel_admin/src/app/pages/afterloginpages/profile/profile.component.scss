@@ -1,0 +1,36 @@
+.profile-page {
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.profile-avatar-wrapper {
+  position: relative;
+}
+
+.tab-nav-btn {
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f1f5f9;
+  }
+
+  &.active {
+    background-color: #ccfbf1;
+    color: #0f766e;
+
+    span {
+      color: #0f766e;
+    }
+  }
+}
+

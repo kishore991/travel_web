@@ -1,0 +1,59 @@
+<div class="page-container">
+  <app-common-page-header
+    title="Cancellations & Refund Requests"
+    subtitle="Review high-value travel cancellations, penalty deductions and escrow disbursements"
+    icon="pi pi-times-circle"
+    breadcrumb="Booking Management / Cancellations"
+    (refresh)="loadData()"
+  ></app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Pending Refund Claims" [value]="pendingRefundsCount()" icon="pi pi-clock" color="amber"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Settled Cases" [value]="approvedRefundsCount()" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Total Refund Pool" [value]="totalRefundValue()" icon="pi pi-dollar" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Resolution SLA" value="< 24h" icon="pi pi-shield" color="blue"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search placeholder="Search refunds by client or code..." [(query)]="searchTerm"></app-common-search>
+      <span class="text-xs text-500 font-semibold">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+    >
+      <ng-template appTableCol="actions" let-item>
+        <div class="flex align-items-center justify-content-center gap-1">
+          <button
+            pButton
+            icon="pi pi-check-circle"
+            class="p-button-text p-button-rounded p-button-sm text-green-600 hover:surface-100"
+            title="Process Refund"
+            (click)="processRefund(item)"
+          ></button>
+        </div>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="flex flex-column align-items-center justify-content-center py-4">
+          <i class="pi pi-check-circle text-5xl text-300 mb-3"></i>
+          <h3 class="text-base font-bold text-700 m-0">No active cancellations</h3>
+          <p class="text-xs text-400 mt-1 mb-3">All refunds and cancellations have been settled.</p>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>

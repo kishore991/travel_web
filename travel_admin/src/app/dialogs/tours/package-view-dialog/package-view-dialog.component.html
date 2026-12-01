@@ -1,0 +1,26 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">Tour Package Itinerary Dossier</h3>
+    <button type="button" class="close_btn" (click)="onClose()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (package; as p) {
+    <div class="modal_body">
+      <img [src]="p.thumbnail" [alt]="p.title" class="w-full h-14rem object-cover border-round-xl mb-3 shadow-1" />
+      <h3 class="m-0 text-xl font-bold text-900 mb-1">{{ p.title }}</h3>
+      <p class="text-xs text-teal-700 font-medium m-0 mb-3">{{ p.subtitle }}</p>
+
+      <div class="flex align-items-center justify-content-between mb-3 text-xs text-500">
+        <span>{{ p.destinationName }} • {{ p.durationDays }} Days / {{ p.durationNights }} Nights • {{ p.category }}</span>
+        <span class="text-lg font-bold text-teal-800">&#36;{{ p.price | number }}</span>
+      </div>
+      <p class="text-xs text-700 line-height-3 surface-50 p-3 border-round-lg border-1 border-200 m-0 mb-3">{{ p.description }}</p>
+    </div>
+
+    <div class="modal_footer">
+      <button pButton label="Close Dossier" class="p-button-outlined p-button-secondary p-button-sm border-round-lg" (click)="onClose()"></button>
+    </div>
+  }
+</div>

@@ -1,0 +1,113 @@
+<div class="modal_container">
+  <div class="modal_header">
+    <h3 class="modal_title">{{ (isEditMode ? 'Edit ' : 'Create New ') + (config?.entityName || 'Record') }}</h3>
+    <button type="button" class="close_btn" (click)="onCancel()">
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  @if (form) {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="modal_body">
+        @for (field of config?.fields || []; track field.key) {
+          <div class="app-form-group">
+            <label class="app-form-label">
+              {{ field.label }}
+              @if (field.required) {
+                <span class="required-star">*</span>
+              }
+            </label>
+
+            @if (field.type === 'text') {
+              <input
+                pInputText
+                type="text"
+                [formControlName]="field.key"
+                [placeholder]="'Enter ' + field.label"
+                class="w-full"
+                minlength="2"
+                maxlength="150"
+                [invalid]="isInvalid(field.key)"
+              />
+            }
+
+            @if (field.type === 'number') {
+              <input
+                pInputText
+                type="number"
+                [formControlName]="field.key"
+                [placeholder]="'Enter ' + field.label"
+                class="w-full"
+                min="0"
+                max="10000000"
+                [invalid]="isInvalid(field.key)"
+              />
+            }
+
+            @if (field.type === 'date') {
+              <input
+                pInputText
+                type="date"
+                [formControlName]="field.key"
+                class="w-full"
+                [invalid]="isInvalid(field.key)"
+              />
+            }
+
+            @if (field.type === 'select') {
+              <p-select
+                [formControlName]="field.key"
+                [options]="field.options || []"
+                [placeholder]="'Select ' + field.label"
+                styleClass="w-full"
+                [appendTo]="'body'"
+                [invalid]="isInvalid(field.key)"
+              ></p-select>
+            }
+
+            @if (field.type === 'textarea') {
+              <textarea
+                pInputText
+                [formControlName]="field.key"
+                rows="3"
+                [placeholder]="'Enter ' + field.label"
+                class="w-full"
+                minlength="10"
+                maxlength="2000"
+                [invalid]="isInvalid(field.key)"
+              ></textarea>
+            }
+
+            @if (isInvalid(field.key)) {
+              <div class="app-field-error">
+                @if (hasError(field.key, 'required')) { <span>{{ field.label }} is required.</span> }
+                @if (hasError(field.key, 'minlength')) { <span>{{ field.label }} must be at least {{ form.get(field.key)?.errors?.['minlength']?.requiredLength }} characters.</span> }
+                @if (hasError(field.key, 'maxlength')) { <span>{{ field.label }} cannot exceed {{ form.get(field.key)?.errors?.['maxlength']?.requiredLength }} characters.</span> }
+                @if (hasError(field.key, 'min')) { <span>{{ field.label }} must be at least {{ form.get(field.key)?.errors?.['min']?.min }}.</span> }
+                @if (hasError(field.key, 'max')) { <span>{{ field.label }} cannot exceed {{ form.get(field.key)?.errors?.['max']?.max }}.</span> }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="modal_footer">
+        <button
+          pButton
+          type="button"
+          label="Cancel"
+          icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+          (click)="onCancel()"
+        ></button>
+        <button
+          pButton
+          type="submit"
+          [label]="isEditMode ? 'Save Changes' : 'Create Record'"
+          icon="pi pi-check"
+          class="p-button-primary p-button-sm border-round-lg font-semibold"
+        ></button>
+      </div>
+    </form>
+  }
+</div>

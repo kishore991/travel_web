@@ -1,0 +1,78 @@
+<div class="articles-page">
+  <app-common-page-header
+    title="Blog & Luxury Travel Guides"
+    subtitle="Publish curated itineraries, destination insider guides, and concierge articles"
+    icon="pi pi-book"
+    breadcrumb="Content Management / Travel Guides & Articles"
+    [loading]="loading()"
+    (refresh)="loadArticles()"
+  >
+    <div class="flex align-items-center gap-2">
+      <button
+        pButton
+        label="Publish New Luxury Travel Guide"
+        icon="pi pi-compass"
+        class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+        (click)="openArticle('add', undefined, 'guide')"
+      ></button>
+      <button
+        pButton
+        label="Create New Blog"
+        icon="pi pi-pencil"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg font-semibold surface-0"
+        (click)="openArticle('add', undefined, 'blog')"
+      ></button>
+    </div>
+  </app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Total Guides & Posts" [value]="totalArticles()" icon="pi pi-file-edit" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Live Published" [value]="publishedCount()" icon="pi pi-check-circle" color="green"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-4">
+      <app-common-kpi-card label="Featured Stories" [value]="featuredCount()" icon="pi pi-star" color="amber"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <!-- Main Table Card -->
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
+      <app-common-search
+        placeholder="Filter guides by title, category, author..."
+        styleClass="w-full sm:w-22rem"
+        [(query)]="globalFilter"
+        (search)="dt.filterGlobal($event, 'contains')"
+      ></app-common-search>
+      <div class="text-xs text-500">
+        Showing <span class="font-bold text-900">{{ articles().length }}</span> luxury travel articles
+      </div>
+    </div>
+
+    <app-common-table
+      #dt
+      [dataSource]="articles()"
+      [displayedColumns]="articleColumns"
+      [recordsLengthInput]="articles().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="10"
+      [action]="4"
+      actionMode="emit"
+      [showStatusAction]="true"
+      [loading]="loading()"
+      [globalFilterFields]="['title', 'category', 'summary', 'author.name']"
+      emptyIcon="pi pi-book"
+      emptyTitle="No travel guides published yet"
+      emptyMessage="Click 'Publish New Guide' to add curated itineraries and destination articles."
+      actionColWidth="130px"
+      (viewOutput)="previewArticle($event)"
+      (editOutput)="openArticle('edit', $event)"
+      (deleteUserOutput)="deleteArticle($event)"
+      (statusOutput)="toggleStatus($event)"
+    />
+  </div>
+
+</div>
+

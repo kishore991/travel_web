@@ -1,0 +1,40 @@
+<div class="page-header mb-4 flex flex-column md:flex-row md:align-items-center md:justify-content-between gap-3">
+  <div>
+    @if (breadcrumb()) {
+      <div class="flex align-items-center gap-2 text-xs text-500 mb-1 font-semibold">
+        <a [routerLink]="dashboardLink()" class="hover:text-teal-700 flex align-items-center gap-1 no-underline">
+          <i class="pi pi-home text-xs"></i> {{ dashboardLabel() }}
+        </a>
+        <span>/</span>
+        <span class="text-teal-800">{{ breadcrumb() }}</span>
+      </div>
+    }
+    <div class="flex align-items-center gap-3">
+      @if (icon()) {
+        <div class="header-icon-box flex align-items-center justify-content-center text-teal-700">
+          <i [class]="icon() + ' text-xl'"></i>
+        </div>
+      }
+      <div>
+        <h1 class="text-2xl font-bold text-900 m-0 tracking-tight">{{ title() }}</h1>
+        @if (subtitle()) {
+          <p class="text-xs text-500 mt-1 mb-0">{{ subtitle() }}</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="flex align-items-center gap-2 flex-wrap">
+    @if (showRefresh()) {
+      <button
+        pButton
+        icon="pi pi-refresh"
+        class="p-button-outlined p-button-secondary p-button-sm border-round-lg"
+        [loading]="loading()"
+        (click)="onRefresh()"
+        [pTooltip]="refreshTooltip()"
+      ></button>
+    }
+    <ng-content></ng-content>
+  </div>
+</div>

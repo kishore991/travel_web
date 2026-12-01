@@ -1,0 +1,64 @@
+export const PERMISSIONS = {
+  DESTINATIONS: {
+    VIEW: 'destinations.view',
+    MANAGE: 'destinations.manage',
+    DELETE: 'destinations.delete',
+  },
+  PACKAGES: {
+    VIEW: 'packages.view',
+    MANAGE: 'packages.manage',
+    DELETE: 'packages.delete',
+  },
+  CATEGORIES: {
+    VIEW: 'categories.view',
+    MANAGE: 'categories.manage',
+    DELETE: 'categories.delete',
+  },
+  BOOKINGS: {
+    VIEW: 'bookings.view',
+    MANAGE: 'bookings.manage',
+    DELETE: 'bookings.delete',
+  },
+  CUSTOMERS: {
+    VIEW: 'customers.view',
+    MANAGE: 'customers.manage',
+  },
+  REPORTS: {
+    VIEW: 'reports.view',
+  },
+  SYSTEM: {
+    USERS_MANAGE: 'users.manage',
+    ROLES_MANAGE: 'roles.manage',
+  }
+} as const;
+
+export type PermissionKey =
+  | typeof PERMISSIONS.DESTINATIONS[keyof typeof PERMISSIONS.DESTINATIONS]
+  | typeof PERMISSIONS.PACKAGES[keyof typeof PERMISSIONS.PACKAGES]
+  | typeof PERMISSIONS.CATEGORIES[keyof typeof PERMISSIONS.CATEGORIES]
+  | typeof PERMISSIONS.BOOKINGS[keyof typeof PERMISSIONS.BOOKINGS]
+  | typeof PERMISSIONS.CUSTOMERS[keyof typeof PERMISSIONS.CUSTOMERS]
+  | typeof PERMISSIONS.REPORTS[keyof typeof PERMISSIONS.REPORTS]
+  | typeof PERMISSIONS.SYSTEM[keyof typeof PERMISSIONS.SYSTEM];
+
+export const SUPER_ADMIN_PERMISSIONS: PermissionKey[] = [
+  PERMISSIONS.DESTINATIONS.VIEW,
+  PERMISSIONS.DESTINATIONS.MANAGE,
+  PERMISSIONS.DESTINATIONS.DELETE,
+  PERMISSIONS.PACKAGES.VIEW,
+  PERMISSIONS.PACKAGES.MANAGE,
+  PERMISSIONS.PACKAGES.DELETE,
+  PERMISSIONS.CATEGORIES.VIEW,
+  PERMISSIONS.CATEGORIES.MANAGE,
+  PERMISSIONS.CATEGORIES.DELETE,
+  PERMISSIONS.BOOKINGS.VIEW,
+  PERMISSIONS.BOOKINGS.MANAGE,
+  PERMISSIONS.BOOKINGS.DELETE,
+  PERMISSIONS.CUSTOMERS.VIEW,
+  PERMISSIONS.CUSTOMERS.MANAGE,
+  PERMISSIONS.REPORTS.VIEW,
+  PERMISSIONS.SYSTEM.USERS_MANAGE,
+  PERMISSIONS.SYSTEM.ROLES_MANAGE
+];
+
+export const DEFAULT_SUPER_ADMIN_PERMISSIONS = SUPER_ADMIN_PERMISSIONS;

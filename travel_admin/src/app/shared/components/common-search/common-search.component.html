@@ -1,0 +1,14 @@
+<div class="search-input-wrapper relative" [ngClass]="styleClass()">
+  <i class="pi pi-search text-400 absolute search-icon"></i>
+  <input
+    pInputText
+    type="text"
+    class="p-inputtext-sm w-full pl-5 pr-5 border-round-lg border-1 border-300"
+    [placeholder]="placeholder()"
+    [ngModel]="inputValue()"
+    (ngModelChange)="onSearchChange($event)"
+  />
+  @if (inputValue()) {
+    <i class="pi pi-times text-400 absolute clear-icon cursor-pointer" (click)="clearSearch()"></i>
+  }
+</div>

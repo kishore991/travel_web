@@ -1,0 +1,118 @@
+<div class="page-container">
+  <app-common-page-header
+    title="Client Inquiries & VIP Concierge"
+    subtitle="Address high-priority requests, custom itinerary questions, and bespoke travel consultations"
+    icon="pi pi-comments"
+    breadcrumb="Customer Management / Inquiries"
+    (refresh)="loadData()"
+  ></app-common-page-header>
+
+  <div class="grid mb-4">
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Open Tickets" [value]="openTicketsCount()" icon="pi pi-comments" color="amber"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Active Concierge" [value]="activeTicketsCount()" icon="pi pi-bolt" color="teal"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="VIP Clients" [value]="vipClientsCount()" icon="pi pi-crown" color="purple"></app-common-kpi-card>
+    </div>
+    <div class="col-12 sm:col-6 lg:col-3">
+      <app-common-kpi-card label="Resolution SLA" [value]="resolutionSla()" icon="pi pi-check" color="green"></app-common-kpi-card>
+    </div>
+  </div>
+
+  <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
+    <div class="flex flex-column md:flex-row justify-content-between align-items-stretch md:align-items-center gap-3 mb-3">
+      <div class="flex flex-column sm:flex-row align-items-stretch sm:align-items-center gap-2 flex-1">
+        <app-common-search placeholder="Search inquiries..." [(query)]="searchTerm" styleClass="w-full sm:w-18rem"></app-common-search>
+
+        <p-select
+          [options]="clientOptions()"
+          [(ngModel)]="selectedClient"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter by Client"
+          styleClass="w-full sm:w-14rem"
+        ></p-select>
+
+        <p-select
+          [options]="statusOptions"
+          [(ngModel)]="selectedStatus"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Filter by Status"
+          styleClass="w-full sm:w-11rem"
+        ></p-select>
+
+        @if (selectedClient() !== 'All' || selectedStatus() !== 'All' || searchTerm()) {
+          <button
+            pButton
+            type="button"
+            icon="pi pi-filter-slash"
+            label="Clear"
+            class="p-button-outlined p-button-secondary p-button-sm text-xs border-round-lg"
+            (click)="resetFilters()"
+          ></button>
+        }
+      </div>
+
+      <span class="text-xs text-500 font-semibold white-space-nowrap">Total {{ filteredItems().length }} Records</span>
+    </div>
+
+    <app-common-table
+      [dataSource]="filteredItems()"
+      [displayedColumns]="columns"
+      [recordsLengthInput]="filteredItems().length"
+      [currentPageInput]="1"
+      [pageSizeInput]="8"
+    >
+      <ng-template appTableCol="status" let-item>
+        <p-tag
+          [value]="item.status"
+          [severity]="getStatusSeverity(item.status)"
+          class="cursor-pointer"
+          pTooltip="Click to toggle Active / Inactive"
+          (click)="toggleStatus(item)"
+        ></p-tag>
+      </ng-template>
+
+      <ng-template appTableCol="actions" let-item>
+        <div class="flex align-items-center justify-content-center gap-1">
+          <button
+            pButton
+            type="button"
+            [icon]="(item.status || '').toLowerCase() === 'active' ? 'pi pi-pause' : 'pi pi-play'"
+            class="p-button-text p-button-rounded p-button-sm text-600 hover:surface-100"
+            [pTooltip]="(item.status || '').toLowerCase() === 'active' ? 'Set Inactive' : 'Set Active'"
+            (click)="toggleStatus(item)"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-reply"
+            class="p-button-text p-button-rounded p-button-sm text-teal-700 hover:surface-100"
+            pTooltip="Send Official Reply"
+            (click)="replyToInquiry(item)"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-comments"
+            class="p-button-text p-button-rounded p-button-sm text-purple-700 hover:surface-100"
+            pTooltip="Open Live Concierge Chat"
+            (click)="openLiveChat()"
+          ></button>
+        </div>
+      </ng-template>
+
+      <ng-template appTableEmpty>
+        <div class="flex flex-column align-items-center justify-content-center py-4">
+          <i class="pi pi-comments text-5xl text-300 mb-3"></i>
+          <h3 class="text-base font-bold text-700 m-0">No active inquiries</h3>
+          <p class="text-xs text-400 mt-1 mb-3">All concierge tickets have been addressed.</p>
+        </div>
+      </ng-template>
+    </app-common-table>
+  </div>
+</div>
