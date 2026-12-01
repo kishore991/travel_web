@@ -1,0 +1,125 @@
+.article-reader-page {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.article-hero-section {
+  position: relative;
+  min-height: 480px;
+  display: flex;
+  align-items: flex-end;
+  background-color: #081225;
+  overflow: hidden;
+
+  .hero-bg-cover {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.6);
+    transform: scale(1.02);
+  }
+
+  .hero-gradient-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 18, 37, 0.45) 0%, rgba(8, 18, 37, 0.82) 55%, rgba(8, 18, 37, 0.98) 100%);
+  }
+
+  .article-hero-title,
+  h1 {
+    color: #ffffff !important;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    font-weight: 800;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .back-link {
+    color: #5eead4 !important;
+    letter-spacing: 0.02em;
+
+    i, span {
+      color: #5eead4 !important;
+      transition: color 0.2s ease;
+    }
+
+    &:hover {
+      color: #ffffff !important;
+      i, span {
+        color: #ffffff !important;
+      }
+    }
+  }
+
+  .hero-category-badge {
+    background: rgba(15, 118, 110, 0.5) !important;
+    color: #5eead4 !important;
+    border: 1px solid rgba(45, 212, 191, 0.5) !important;
+    backdrop-filter: blur(8px);
+    letter-spacing: 0.08em;
+  }
+
+  .hero-meta-text {
+    color: #cbd5e1 !important;
+  }
+}
+
+.lead-quote-box {
+  background: #f8fafc;
+}
+
+.story-body {
+  .section-heading {
+    letter-spacing: -0.015em;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .heading-marker {
+    opacity: 0.6;
+    font-size: 1.1rem;
+  }
+
+  .body-paragraph {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: #334155;
+  }
+}
+
+.sticky-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.sidebar-cta-card {
+  background: linear-gradient(145deg, #0f1e36, #081225);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+
+  .cta-eyebrow {
+    color: #2dd4bf !important;
+  }
+
+  h3,
+  .cta-title {
+    color: #ffffff !important;
+    font-weight: 700;
+  }
+
+  p,
+  .cta-description {
+    color: #cbd5e1 !important;
+  }
+}
+

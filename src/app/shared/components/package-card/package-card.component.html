@@ -1,0 +1,76 @@
+<div class="package-card">
+  <div class="pkg-thumb-wrapper">
+    <img [src]="package().thumbnail" [alt]="package().title" class="pkg-image" loading="lazy" />
+    
+    <div class="pkg-badges">
+      <p-tag [value]="package().category" severity="secondary" styleClass="badge-pill"></p-tag>
+      @if (package().featured) {
+        <p-tag value="Staff Pick" severity="warn" icon="pi pi-bolt" styleClass="badge-pill"></p-tag>
+      }
+    </div>
+
+    <div class="duration-chip">
+      <i class="pi pi-clock text-xs"></i>
+      <span>{{ package().durationDays }} Days / {{ package().durationNights }} Nights</span>
+    </div>
+  </div>
+
+  <div class="pkg-body p-4 flex flex-column justify-content-between flex-1">
+    <div>
+      <div class="flex align-items-center gap-1 text-xs text-teal-700 font-semibold mb-2">
+        <i class="pi pi-map-marker"></i>
+        <span>{{ package().destinationName }}, {{ package().country }}</span>
+      </div>
+
+      <h3 class="pkg-title mb-2">
+        <a [routerLink]="['/packages', package().id]">{{ package().title }}</a>
+      </h3>
+
+      <p class="pkg-desc text-secondary text-sm line-clamp-2 mb-3">
+        {{ package().subtitle }}
+      </p>
+
+      <!-- Rating & Group Size -->
+      <div class="flex align-items-center justify-content-between mb-3 text-xs text-muted">
+        <div class="flex align-items-center gap-2">
+          <p-rating [ngModel]="package().rating" [readonly]="true"></p-rating>
+          <span class="font-bold text-900">({{ package().reviewsCount }})</span>
+        </div>
+        <div class="flex align-items-center gap-1">
+          <i class="pi pi-users text-teal-600"></i>
+          <span>Max {{ package().groupSizeMax }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing and Action -->
+    <div class="pkg-footer pt-3 border-top-1 border-200 flex align-items-center justify-content-between">
+      <div>
+        <span class="block text-xs text-muted">Starting from</span>
+        <div class="flex align-items-baseline gap-1">
+          <span class="text-xl font-bold text-900">${{ package().price | number }}</span>
+          <span class="text-xs text-500">/ person</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <p-button
+          [routerLink]="['/packages', package().id]"
+          icon="pi pi-eye"
+          severity="secondary"
+          [outlined]="true"
+          styleClass="p-button-sm"
+        ></p-button>
+
+        <p-button
+          [routerLink]="['/booking']"
+          [queryParams]="{ packageId: package().id }"
+          label="Book"
+          icon="pi pi-calendar-plus"
+          severity="primary"
+          styleClass="p-button-sm"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>

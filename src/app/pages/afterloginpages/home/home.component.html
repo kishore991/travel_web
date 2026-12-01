@@ -1,0 +1,480 @@
+<div class="home-page">
+  <!-- Dynamic Visual Hero Slider -->
+  <section class="hero-section">
+    <!-- Visual Photography Slides -->
+    <div class="hero-slider-track">
+      @for (banner of banners(); track banner.id; let i = $index) {
+        <div
+          class="hero-slide-bg"
+          [class.active]="activeSlide() === i"
+          [style.background-image]="'url(' + banner.imageUrl + ')'"
+        ></div>
+      }
+      @if (banners().length === 0) {
+        <div class="hero-slide-bg active default-bg"></div>
+      }
+    </div>
+    <div class="hero-bg-overlay"></div>
+
+    <div class="container hero-container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="pi pi-sparkles text-yellow-400"></i>
+          <span>{{ currentBanner()?.badge || 'Curated For The Modern Connoisseur' }}</span>
+        </div>
+        
+        <h1 class="hero-title">
+          {{ currentBanner()?.title || 'Unforgettable Expeditions Across The Continents' }}
+        </h1>
+        
+        <p class="hero-subtitle">
+          {{ currentBanner()?.subtitle || 'Escape ordinary boundaries. We architect private journeys, luxury villa retreats, and privileged backstage access to world heritage treasures.' }}
+        </p>
+
+        <!-- Slider CTA & Nav Controls -->
+        <div class="hero-controls-row flex flex-wrap align-items-center justify-content-between gap-3 mt-4 mb-2">
+          <a
+            [routerLink]="currentBanner()?.ctaLink || '/packages'"
+            class="hero-cta-btn inline-flex align-items-center gap-2 px-4 py-2 border-round-3xl font-bold text-sm text-white shadow-2 no-underline"
+          >
+            <span>{{ currentBanner()?.ctaText || 'Explore Private Tours' }}</span>
+            <i class="pi pi-arrow-right text-xs"></i>
+          </a>
+
+          @if (banners().length > 1) {
+            <div class="hero-nav-actions flex align-items-center gap-2">
+              <button
+                type="button"
+                class="slider-arrow-btn"
+                (click)="prevSlide()"
+                title="Previous Slide"
+              >
+                <i class="pi pi-chevron-left text-xs"></i>
+              </button>
+
+              <div class="slider-dots flex align-items-center gap-1">
+                @for (banner of banners(); track banner.id; let i = $index) {
+                  <button
+                    type="button"
+                    class="slider-dot"
+                    [class.active]="activeSlide() === i"
+                    (click)="goToSlide(i)"
+                    [title]="banner.title"
+                  ></button>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="slider-arrow-btn"
+                (click)="nextSlide()"
+                title="Next Slide"
+              >
+                <i class="pi pi-chevron-right text-xs"></i>
+              </button>
+
+              <span class="slide-counter text-xs text-300 font-mono ml-1">
+                0{{ activeSlide() + 1 }} / 0{{ banners().length }}
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- PrimeNG 21 Destination Search Form -->
+      <div class="search-panel">
+        <form [formGroup]="searchForm" (ngSubmit)="onSearch()" class="search-form-grid">
+          <!-- Field 1: Destination -->
+          <div class="search-field">
+            <span class="field-label">
+              <i class="pi pi-map-marker text-teal-600"></i>
+              <span>Destination</span>
+            </span>
+            <input
+              pInputText
+              type="text"
+              formControlName="location"
+              placeholder="Where to? (e.g. Kyoto, Greece...)"
+              class="w-full search-p-input"
+            />
+          </div>
+
+          <!-- Field 2: Experience / Category -->
+          <div class="search-field">
+            <span class="field-label">
+              <i class="pi pi-compass text-teal-600"></i>
+              <span>Experience</span>
+            </span>
+            <p-select
+              formControlName="category"
+              [options]="categoryOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full search-p-select"
+            ></p-select>
+          </div>
+
+          <!-- Field 3: Date -->
+          <div class="search-field">
+            <span class="field-label">
+              <i class="pi pi-calendar text-teal-600"></i>
+              <span>Travel Date</span>
+            </span>
+            <p-datepicker
+              formControlName="travelDate"
+              [showIcon]="true"
+              dateFormat="yy-mm-dd"
+              styleClass="w-full search-p-date"
+            ></p-datepicker>
+          </div>
+
+          <!-- Field 4: Guests -->
+          <div class="search-field">
+            <span class="field-label">
+              <i class="pi pi-users text-teal-600"></i>
+              <span>Travelers</span>
+            </span>
+            <p-select
+              formControlName="guests"
+              [options]="guestOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full search-p-select"
+            ></p-select>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="search-action">
+            <p-button
+              type="submit"
+              label="Explore Trips"
+              icon="pi pi-search"
+              severity="primary"
+              styleClass="w-full h-full search-submit-btn"
+            ></p-button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- High-Trust Stats Bar -->
+  <section class="stats-bar">
+    <div class="container grid">
+      @for (stat of stats; track stat.label) {
+        <div class="col-6 md:col-3 text-center py-2">
+          <div class="stat-val">{{ stat.value }}</div>
+          <div class="stat-name">{{ stat.label }}</div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Popular Destinations Grid -->
+  <section class="section-wrapper">
+    <div class="container">
+      <div class="section-header flex flex-column md:flex-row justify-content-between md:align-items-end mb-5">
+        <div>
+          <span class="section-tag">
+            <i class="pi pi-globe"></i>
+            <span>Curated Escapes</span>
+          </span>
+          <h2 class="section-heading">Popular Destinations</h2>
+          <p class="section-subheading">Breathtaking retreats hand-selected for seclusion, cultural wonder, and refined hospitality.</p>
+        </div>
+        <p-button
+          routerLink="/destinations"
+          label="View All Destinations"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          [text]="true"
+          severity="primary"
+        ></p-button>
+      </div>
+
+      <div class="grid">
+        @for (dest of popularDestinations(); track dest.id) {
+          <div class="col-12 sm:col-6 lg:col-3 mb-4">
+            <app-destination-card [destination]="dest"></app-destination-card>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Tour Packages -->
+  <section class="section-wrapper bg-slate">
+    <div class="container">
+      <div class="section-header flex flex-column md:flex-row justify-content-between md:align-items-end mb-5">
+        <div>
+          <span class="section-tag">
+            <i class="pi pi-compass"></i>
+            <span>Signature Itineraries</span>
+          </span>
+          <h2 class="section-heading">Featured Tour Packages</h2>
+          <p class="section-subheading">Complete turn-key journeys with private guides, helicopter transfers, and five-star luxury suites.</p>
+        </div>
+        <p-button
+          routerLink="/packages"
+          label="Browse All Packages"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          severity="secondary"
+          [outlined]="true"
+        ></p-button>
+      </div>
+
+      <div class="grid">
+        @for (pkg of featuredPackages(); track pkg.id) {
+          <div class="col-12 md:col-6 lg:col-4 mb-4">
+            <app-package-card [package]="pkg"></app-package-card>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose VoyageCraft Pillars -->
+  <section class="section-wrapper">
+    <div class="container">
+      <div class="text-center mb-6">
+        <span class="section-tag">
+          <i class="pi pi-shield"></i>
+          <span>The VoyageCraft Standard</span>
+        </span>
+        <h2 class="section-heading">Why Discerning Travelers Choose Us</h2>
+        <p class="section-subheading mx-auto">We redefine luxury travel by eliminating every point of friction and unlocking world-class privilege.</p>
+      </div>
+
+      <div class="grid">
+        <div class="col-12 md:col-3 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon bg-teal-50 text-teal-700">
+              <i class="pi pi-verified"></i>
+            </div>
+            <h3 class="feature-title">Privileged Access</h3>
+            <p class="feature-text">After-hours museum visits, private island charters, and intimate chef encounters unreachable by the general public.</p>
+          </div>
+        </div>
+
+        <div class="col-12 md:col-3 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon bg-blue-50 text-blue-700">
+              <i class="pi pi-user"></i>
+            </div>
+            <h3 class="feature-title">24/7 Dedicated Concierge</h3>
+            <p class="feature-text">A private lifestyle manager coordinates every flight change, reservation, and luggage delivery around the clock.</p>
+          </div>
+        </div>
+
+        <div class="col-12 md:col-3 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon bg-amber-50 text-amber-700">
+              <i class="pi pi-star"></i>
+            </div>
+            <h3 class="feature-title">Five-Star Suites Only</h3>
+            <p class="feature-text">Strictly verified Relais & Châteaux, Aman, and Leading Hotels of the World accommodations with guaranteed upgrades.</p>
+          </div>
+        </div>
+
+        <div class="col-12 md:col-3 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon bg-emerald-50 text-emerald-700">
+              <i class="pi pi-wallet"></i>
+            </div>
+            <h3 class="feature-title">Escrow Guarantee</h3>
+            <p class="feature-text">100% financial protection with guaranteed flexible postponement policy up to 30 days prior to departure.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recommended Trips / Best Sellers -->
+  <section class="section-wrapper bg-slate">
+    <div class="container">
+      <div class="section-header flex flex-column md:flex-row justify-content-between md:align-items-end mb-5">
+        <div>
+          <span class="section-tag">
+            <i class="pi pi-heart-fill"></i>
+            <span>Traveler Favorites</span>
+          </span>
+          <h2 class="section-heading">Recommended Trips</h2>
+          <p class="section-subheading">Our highest-rated itineraries acclaimed by luxury travelers worldwide.</p>
+        </div>
+        <p-button
+          routerLink="/packages"
+          label="Explore All Experiences"
+          icon="pi pi-arrow-right"
+          iconPos="right"
+          [text]="true"
+        ></p-button>
+      </div>
+
+      <div class="grid">
+        @for (pkg of recommendedPackages(); track pkg.id) {
+          <div class="col-12 md:col-4 mb-4">
+            <app-package-card [package]="pkg"></app-package-card>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Testimonials -->
+  @if (testimonials().length > 0) {
+    <section class="section-wrapper">
+      <div class="container">
+        <div class="text-center mb-6">
+          <span class="section-tag">
+            <i class="pi pi-comments"></i>
+            <span>Guest Impressions</span>
+          </span>
+          <h2 class="section-heading">Customer Testimonials</h2>
+          <p class="section-subheading mx-auto">Genuine experiences from travelers who explored the globe with VoyageCraft.</p>
+        </div>
+
+        <div class="grid">
+          @for (t of testimonials(); track t.name) {
+            <div class="col-12 md:col-4 mb-4">
+              <div class="testimonial-box">
+                <div class="flex align-items-center gap-1 mb-3">
+                  @for (star of [1,2,3,4,5]; track star) {
+                    <i class="pi pi-star-fill text-yellow-500 text-sm"></i>
+                  }
+                </div>
+                <p class="testimonial-quote">"{{ t.comment }}"</p>
+                <div class="testimonial-profile flex align-items-center gap-3 pt-3 border-top-1 border-200">
+                  <img [src]="t.avatar" [alt]="t.name" class="avatar-round" />
+                  <div>
+                    <div class="font-bold text-900 text-sm">{{ t.name }}</div>
+                    <div class="text-500 text-xs">{{ t.role }}</div>
+                    <div class="text-teal-700 font-semibold text-xs mt-1">{{ t.destination }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Curated Travel Guides & Concierge Journal Section -->
+  @if (latestArticles().length > 0) {
+    <section class="section-wrapper bg-slate">
+      <div class="container">
+        <div class="flex flex-column sm:flex-row justify-content-between align-items-start sm:align-items-end mb-5 gap-3">
+          <div>
+            <span class="section-tag">
+              <i class="pi pi-book"></i>
+              <span>The Concierge Journal</span>
+            </span>
+            <h2 class="section-heading">Curated Travel Guides & Insights</h2>
+            <p class="section-subheading">Privileged secrets, private charters, and cultural itineraries penned by our regional specialists.</p>
+          </div>
+          <a routerLink="/blog" class="p-button p-button-outlined p-button-sm border-round-xl no-underline flex align-items-center gap-2">
+            <span>Explore All Guides</span>
+            <i class="pi pi-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+        <div class="grid">
+          @for (article of latestArticles(); track article.id) {
+            <div class="col-12 md:col-4 mb-4">
+              <div class="surface-card border-round-2xl overflow-hidden shadow-1 border-1 border-100 flex flex-column h-full transition-all">
+                <div class="relative overflow-hidden">
+                  <a [routerLink]="['/blog', article.id]" class="block">
+                    <img [src]="article.coverImage" [alt]="article.title" class="w-full h-12rem object-cover block" />
+                  </a>
+                  <span class="absolute top-0 left-0 m-3 px-3 py-1 border-round-lg text-xs font-bold bg-white-alpha-90 text-teal-800 shadow-1">
+                    {{ article.category }}
+                  </span>
+                </div>
+                <div class="p-4 flex-1 flex flex-column justify-content-between">
+                  <div>
+                    <div class="text-xs text-400 font-mono mb-2">
+                      {{ article.publishedAt }} • {{ article.readTime }}
+                    </div>
+                    <h3 class="text-base font-bold text-900 line-height-2 m-0 mb-2">
+                      <a [routerLink]="['/blog', article.id]" class="text-900 no-underline hover:text-teal-700">
+                        {{ article.title }}
+                      </a>
+                    </h3>
+                    <p class="text-xs text-600 line-height-3 m-0 text-overflow-ellipsis overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                      {{ article.summary }}
+                    </p>
+                  </div>
+                  <div class="pt-3 border-top-1 border-100 flex align-items-center justify-content-between mt-3">
+                    <span class="text-xs text-500 font-semibold">{{ article.author.name }}</span>
+                    <a [routerLink]="['/blog', article.id]" class="text-xs font-bold text-teal-700 hover:underline flex align-items-center gap-1 no-underline">
+                      <span>Read Guide</span>
+                      <i class="pi pi-arrow-right text-xs"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Newsletter Section with PrimeNG input -->
+  <section class="newsletter-strip">
+    <div class="container">
+      <div class="newsletter-card p-4 sm:p-5 border-round-2xl flex flex-column md:flex-row align-items-center justify-content-between gap-4">
+        <div>
+          <span class="newsletter-eyebrow font-bold text-xs uppercase tracking-wider block mb-1">Stay Inspired</span>
+          <h2 class="newsletter-title font-bold text-2xl m-0 mb-2">Subscribe to Private Voyage Previews</h2>
+          <p class="newsletter-subtitle text-sm m-0">Receive discreet invitations to seasonal luxury charters and insider destination guides.</p>
+        </div>
+        <div class="flex gap-2 w-full md:w-auto">
+          <input
+            pInputText
+            type="email"
+            [(ngModel)]="newsletterEmail"
+            placeholder="Your email address"
+            class="newsletter-bar-input"
+          />
+          <p-button
+            (click)="onSubscribeNewsletter()"
+            label="Subscribe"
+            icon="pi pi-bell"
+            severity="primary"
+          ></p-button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Reservation Banner -->
+  <section class="cta-strip">
+    <div class="container">
+      <div class="cta-inner flex flex-column md:flex-row align-items-center justify-content-between gap-4">
+        <div>
+          <h2 class="cta-title">Ready To Craft Your Dream Journey?</h2>
+          <p class="cta-subtitle">Connect with a senior destination specialist or reserve your tour package directly online.</p>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <p-button
+            routerLink="/booking"
+            label="Book Online Now"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            severity="secondary"
+            styleClass="btn-cta-white"
+          ></p-button>
+          
+          <p-button
+            routerLink="/packages"
+            label="Browse All Tours"
+            [outlined]="true"
+            styleClass="btn-cta-outline"
+          ></p-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,105 @@
+<footer class="luxury-footer">
+  <div class="container footer-top py-6">
+    <div class="grid">
+      <!-- Col 1: Brand & Mission -->
+      <div class="col-12 md:col-4 mb-4">
+        <div class="flex align-items-center gap-2 mb-3">
+          <div class="logo-mark-footer">
+            <i class="pi pi-compass text-white"></i>
+          </div>
+          <span class="text-white font-bold text-xl tracking-tight">VoyageCraft</span>
+        </div>
+        <p class="text-slate-400 text-sm line-height-3 max-w-26rem mb-4">
+          Architecting bespoke journeys, ultra-luxury villa escapes, and privileged private access to the world’s most evocative landscapes.
+        </p>
+
+        <!-- Newsletter Subscription with PrimeNG components -->
+        <div class="newsletter-box">
+          <label class="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+            VoyageCraft Gazette
+          </label>
+          <div class="flex gap-2">
+            <input
+              pInputText
+              type="email"
+              [(ngModel)]="newsletterEmail"
+              placeholder="Enter your email"
+              class="newsletter-input"
+            />
+            <p-button
+              (click)="onSubscribe()"
+              label="Join"
+              icon="pi pi-send"
+              severity="primary"
+            ></p-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Col 2: Navigation Links -->
+      <div class="col-6 md:col-2 mb-4">
+        <h4 class="footer-heading">Explore</h4>
+        <ul class="footer-nav-list">
+          <li><a routerLink="/" class="footer-link">Home</a></li>
+          <li><a routerLink="/destinations" class="footer-link">Destinations</a></li>
+          <li><a routerLink="/packages" class="footer-link">Tour Packages</a></li>
+          <li><a routerLink="/booking" class="footer-link">Reservations</a></li>
+          <li><a routerLink="/blog" class="footer-link">Travel Guides</a></li>
+          <li><a routerLink="/faqs" class="footer-link">FAQs & Policies</a></li>
+          <li><a routerLink="/about" class="footer-link">About VoyageCraft</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Popular Escapes -->
+      <div class="col-6 md:col-3 mb-4">
+        <h4 class="footer-heading">Signature Escapes</h4>
+        <ul class="footer-nav-list">
+          <li><a routerLink="/destinations" class="footer-link">Santorini Caldera Villas</a></li>
+          <li><a routerLink="/destinations" class="footer-link">Kyoto Zen Sacred Temples</a></li>
+          <li><a routerLink="/destinations" class="footer-link">Swiss Alps Chalet Escapes</a></li>
+          <li><a routerLink="/destinations" class="footer-link">Serengeti Luxury Safari</a></li>
+          <li><a routerLink="/destinations" class="footer-link">Amalfi Coastline Charters</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Private Concierge -->
+      <div class="col-12 md:col-3 mb-4">
+        <h4 class="footer-heading">Private Concierge</h4>
+        <div class="text-sm text-slate-400 flex flex-column gap-3">
+          <div class="flex align-items-start gap-2">
+            <i class="pi pi-phone text-teal-400 mt-1"></i>
+            <div>
+              <span class="block text-xs text-slate-500 uppercase font-semibold">Toll-Free Global</span>
+              <span class="text-slate-200 font-semibold">+1 (800) 555-8790</span>
+            </div>
+          </div>
+          <div class="flex align-items-start gap-2">
+            <i class="pi pi-envelope text-teal-400 mt-1"></i>
+            <div>
+              <span class="block text-xs text-slate-500 uppercase font-semibold">Private Inquiries</span>
+              <span class="text-slate-200 font-semibold">concierge&#64;voyagecraft.com</span>
+            </div>
+          </div>
+          <div class="flex align-items-start gap-2">
+            <i class="pi pi-map-marker text-teal-400 mt-1"></i>
+            <div>
+              <span class="block text-xs text-slate-500 uppercase font-semibold">Headquarters</span>
+              <span class="text-slate-300">742 Evergreen Terrace, Suite 400, New York, NY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom border-top-1 border-white-alpha-10 py-4 text-center text-xs text-slate-500">
+    <div class="container flex flex-column md:flex-row justify-content-between align-items-center gap-2">
+      <span>© 2026 VoyageCraft Luxury Expeditions. All rights reserved.</span>
+      <div class="flex gap-4">
+        <a routerLink="/about" class="hover:text-white">Privacy Policy</a>
+        <a routerLink="/about" class="hover:text-white">Terms of Service</a>
+        <a routerLink="/contact" class="hover:text-white">Security & Escrow</a>
+      </div>
+    </div>
+  </div>
+</footer>

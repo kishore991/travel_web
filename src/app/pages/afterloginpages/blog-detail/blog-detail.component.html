@@ -1,0 +1,227 @@
+<div class="article-reader-page">
+  @if (loading()) {
+    <div class="container py-8 text-center">
+      <i class="pi pi-spin pi-spinner text-4xl text-teal-600 mb-3 block"></i>
+      <span class="text-sm font-semibold text-600">Loading travel guide...</span>
+    </div>
+  } @else if (article()) {
+    <!-- Hero Article Header -->
+    <section class="article-hero-section relative">
+      <div class="hero-bg-cover" [style.background-image]="'url(' + article()?.coverImage + ')'"></div>
+      <div class="hero-gradient-overlay"></div>
+
+      <div class="container relative z-2 py-7 sm:py-8 text-white">
+        <!-- Navigation Back -->
+        <div class="mb-4">
+          <a routerLink="/blog" class="back-link inline-flex align-items-center gap-2 text-xs font-bold no-underline transition-colors">
+            <i class="pi pi-arrow-left"></i>
+            <span>Back to All Travel Guides</span>
+          </a>
+        </div>
+
+        <div class="max-w-44rem">
+          <span class="hero-category-badge inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 border-round-xl mb-3">
+            {{ article()?.category }}
+          </span>
+
+          <h1 class="article-hero-title text-white text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight m-0 mb-4 line-height-2" style="color: #ffffff !important;">
+            {{ article()?.title }}
+          </h1>
+
+          <!-- Author & Meta Row -->
+          <div class="hero-meta-row flex flex-wrap align-items-center gap-4 text-xs">
+            <div class="flex align-items-center gap-2">
+              <img
+                [src]="article()?.author?.avatar"
+                [alt]="article()?.author?.name"
+                class="w-2rem h-2rem border-round-circle object-cover border-1 border-white-alpha-50"
+              />
+              <div>
+                <span class="font-bold block line-height-1 text-white">{{ article()?.author?.name }}</span>
+                <span class="hero-meta-text">{{ article()?.author?.role }}</span>
+              </div>
+            </div>
+
+            <div class="hero-meta-text flex align-items-center gap-1 font-mono">
+              <i class="pi pi-calendar"></i>
+              <span>Published {{ article()?.publishedAt }}</span>
+            </div>
+
+            <div class="hero-meta-text flex align-items-center gap-1 font-mono">
+              <i class="pi pi-clock"></i>
+              <span>{{ article()?.readTime }}</span>
+            </div>
+
+            <button
+              type="button"
+              class="share-btn ml-auto flex align-items-center gap-1 px-3 py-1 border-round-lg text-white text-xs border-1 border-white-alpha-30 bg-white-alpha-10 hover:bg-white-alpha-20 cursor-pointer transition-colors"
+              (click)="copyShareLink()"
+              title="Copy share link"
+            >
+              <i class="pi pi-share-alt text-xs"></i>
+              <span>Share Guide</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Editorial Reader Body -->
+    <div class="container py-7">
+      <div class="grid">
+        <!-- Main Column: Editorial Text -->
+        <main class="col-12 lg:col-8">
+          <!-- Curated Lead Quote Block -->
+          <blockquote class="lead-quote-box p-4 border-round-2xl surface-card shadow-1 border-left-4 border-teal-600 mb-5">
+            <p class="m-0 text-base sm:text-lg font-medium text-800 line-height-3 italic">
+              "{{ article()?.summary }}"
+            </p>
+          </blockquote>
+
+          <!-- Structured Story Paragraphs -->
+          <div class="story-body surface-card p-4 sm:p-5 border-round-2xl shadow-1 border-1 border-100 mb-5">
+            @for (item of formatContent(article()?.content || ''); track $index) {
+              @if (item.type === 'heading') {
+                <h3 class="section-heading text-xl sm:text-2xl font-bold text-900 mt-5 mb-3 line-height-2 flex align-items-center gap-2">
+                  <span class="heading-marker text-teal-600 font-normal">§</span>
+                  <span>{{ item.text }}</span>
+                </h3>
+              } @else {
+                <p class="body-paragraph text-700 line-height-4 text-base mb-4">
+                  {{ item.text }}
+                </p>
+              }
+            }
+
+            <!-- Tags Row -->
+            <div class="tags-section pt-4 mt-5 border-top-1 border-100 flex flex-wrap align-items-center gap-2">
+              <span class="text-xs font-bold text-500 uppercase tracking-wider mr-2">Topics:</span>
+              @for (tag of article()?.tags || []; track tag) {
+                <span class="text-xs px-3 py-1 border-round-lg bg-teal-50 text-teal-800 font-semibold border-1 border-teal-200">
+                  #{{ tag }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Author Dossier Box -->
+          <div class="author-dossier-box surface-card p-4 border-round-2xl shadow-1 border-1 border-100 flex flex-column sm:flex-row align-items-center gap-4 mb-6">
+            <img
+              [src]="article()?.author?.avatar"
+              [alt]="article()?.author?.name"
+              class="w-5rem h-5rem border-round-circle object-cover shadow-2 flex-shrink-0"
+            />
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-1">Written by Concierge Lead</div>
+              <h4 class="text-lg font-bold text-900 m-0 mb-1">{{ article()?.author?.name }}</h4>
+              <p class="text-xs text-500 font-semibold m-0 mb-2">{{ article()?.author?.role }} at VoyageCraft Expeditions</p>
+              <p class="text-xs text-600 line-height-3 m-0">
+                Specializing in privileged private access, off-grid villa charters, and bespoke culinary itineraries for discerning global travelers.
+              </p>
+            </div>
+          </div>
+        </main>
+
+        <!-- Sidebar: Private Voyage Consultation & Itinerary Booking -->
+        <aside class="col-12 lg:col-4">
+          <div class="sticky-sidebar">
+            <!-- Book Journey Card -->
+            <div class="sidebar-cta-card p-4 border-round-2xl text-white mb-4 shadow-3">
+              <span class="cta-eyebrow text-xs font-bold uppercase tracking-wider text-teal-400 block mb-2">Bespoke Experience</span>
+              <h3 class="cta-title text-xl font-bold m-0 mb-2 text-white">Inspired by this Guide?</h3>
+              <p class="cta-description text-xs line-height-3 mb-4">
+                Our private concierge can architect a personalized itinerary based on this destination, tailored to your exact party size and travel dates.
+              </p>
+              <a
+                routerLink="/booking"
+                class="w-full inline-flex align-items-center justify-content-center gap-2 py-3 px-4 border-round-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs no-underline transition-colors shadow-2 mb-2"
+              >
+                <i class="pi pi-compass"></i>
+                <span>Reserve Private Expedition</span>
+              </a>
+              <a
+                routerLink="/contact"
+                class="w-full inline-flex align-items-center justify-content-center gap-2 py-2 px-4 border-round-xl border-1 border-white-alpha-30 hover:bg-white-alpha-10 text-white font-semibold text-xs no-underline transition-colors"
+              >
+                <i class="pi pi-comments"></i>
+                <span>Speak with Concierge</span>
+              </a>
+            </div>
+
+            <!-- Fast Facts Card -->
+            <div class="surface-card p-4 border-round-2xl shadow-1 border-1 border-100">
+              <h4 class="text-sm font-bold text-900 m-0 mb-3 uppercase tracking-wider flex align-items-center gap-2">
+                <i class="pi pi-info-circle text-teal-700"></i>
+                <span>Concierge Notes</span>
+              </h4>
+              <ul class="list-none p-0 m-0 text-xs line-height-3 text-700 flex flex-column gap-2">
+                <li class="flex align-items-start gap-2">
+                  <i class="pi pi-check text-emerald-600 mt-1"></i>
+                  <span>Private airport tarmac transfers included with VIP booking</span>
+                </li>
+                <li class="flex align-items-start gap-2">
+                  <i class="pi pi-check text-emerald-600 mt-1"></i>
+                  <span>Sommelier pairing & after-hours access arranged in advance</span>
+                </li>
+                <li class="flex align-items-start gap-2">
+                  <i class="pi pi-check text-emerald-600 mt-1"></i>
+                  <span>Customizable private yacht, helicopter, or safari extensions</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Related Curated Guides Section -->
+      @if (relatedArticles().length > 0) {
+        <section class="related-section mt-6 pt-6 border-top-1 border-200">
+          <div class="flex justify-content-between align-items-center mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700 block">More from the Gazette</span>
+              <h2 class="text-2xl font-bold text-900 m-0">Related Travel Guides</h2>
+            </div>
+            <a routerLink="/blog" class="text-xs font-bold text-teal-700 hover:text-teal-900 no-underline">
+              View All Guides →
+            </a>
+          </div>
+
+          <div class="grid">
+            @for (rel of relatedArticles(); track rel.id) {
+              <div class="col-12 md:col-4 mb-3">
+                <div class="surface-card border-round-2xl overflow-hidden shadow-1 border-1 border-100 h-full flex flex-column">
+                  <img [src]="rel.coverImage" [alt]="rel.title" class="w-full h-10rem object-cover block" />
+                  <div class="p-4 flex-1 flex flex-column justify-content-between">
+                    <div>
+                      <span class="text-xs text-teal-700 font-bold block mb-1">{{ rel.category }}</span>
+                      <h4 class="text-sm font-bold text-900 line-height-2 m-0 mb-2">
+                        <a [routerLink]="['/blog', rel.id]" class="text-900 no-underline hover:text-teal-700">
+                          {{ rel.title }}
+                        </a>
+                      </h4>
+                    </div>
+                    <a [routerLink]="['/blog', rel.id]" class="text-xs font-bold text-teal-700 hover:underline flex align-items-center gap-1 mt-3">
+                      <span>Read Guide</span>
+                      <i class="pi pi-arrow-right text-xs"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else {
+    <!-- Not Found State -->
+    <div class="container py-8 text-center">
+      <i class="pi pi-exclamation-circle text-4xl text-amber-500 mb-3 block"></i>
+      <h2 class="text-2xl font-bold text-900 m-0 mb-2">Guide Not Found</h2>
+      <p class="text-sm text-500 mb-4">The travel guide or itinerary you are looking for may have been retired or moved.</p>
+      <a routerLink="/blog" class="p-button p-button-sm border-round-xl no-underline">
+        Return to Gazette Index
+      </a>
+    </div>
+  }
+</div>
+

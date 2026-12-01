@@ -1,0 +1,257 @@
+.luxury-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  transition: all 0.25s ease;
+
+  &.scrolled {
+    background: #ffffff;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.nav-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+}
+
+.logo-mark {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.25);
+}
+
+.logo-mark-sm {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: #0f766e;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #0f1e36;
+  display: block;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.brand-tagline {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.nav-item {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #475569;
+  padding: 0.4rem 0.25rem;
+  position: relative;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #0f766e;
+  }
+
+  &.active {
+    color: #0f766e;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #0f766e;
+      border-radius: 2px;
+    }
+  }
+}
+
+.nav-login-link {
+  color: #334155;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #0f766e;
+    background: #f1f5f9;
+  }
+}
+
+.mobile-toggle-btn {
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.mobile-nav-link {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.2s ease;
+
+  &:hover, &.active {
+    background: rgba(15, 118, 110, 0.08);
+    color: #0f766e;
+  }
+}
+
+.user-profile-menu-container {
+  position: relative;
+}
+
+.user-profile-btn {
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(15, 118, 110, 0.15);
+  }
+
+  .user-nav-avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #d4af37;
+  }
+
+  .user-nav-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+
+    .user-nav-name {
+      font-size: 0.825rem;
+      font-weight: 700;
+      color: #0f1e36;
+    }
+
+    .user-nav-tier {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+  }
+}
+
+.user-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  padding: 0.5rem;
+  z-index: 1100;
+  animation: fadeIn 0.15s ease-out;
+
+  .menu-header {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .menu-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0.35rem 0;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #334155;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    i {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    &:hover {
+      background: #f1f5f9;
+      color: #0f766e;
+
+      i {
+        color: #0f766e;
+      }
+    }
+
+    &.text-danger {
+      color: #dc2626;
+
+      i {
+        color: #dc2626;
+      }
+
+      &:hover {
+        background: #fef2f2;
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

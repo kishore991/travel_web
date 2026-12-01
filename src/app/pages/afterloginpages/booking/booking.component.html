@@ -1,0 +1,451 @@
+<div class="booking-page">
+  <!-- Banner Header with Track Booking Action -->
+  <div class="page-banner text-center py-5 bg-dark text-white">
+    <div class="container">
+      <span class="banner-badge">Secure Reservation</span>
+      <h1 class="text-white text-3xl md:text-4xl font-bold m-0 mt-2">Complete Your Journey Booking</h1>
+      <p class="text-slate-300 text-sm m-0 mt-2">Instant reservation confirmation with 30-day flexibility guarantee.</p>
+
+      <div class="mt-3 flex justify-content-center">
+        <p-button
+          label="Already have a Booking? Track Status"
+          icon="pi pi-search"
+          [outlined]="true"
+          severity="secondary"
+          size="small"
+          styleClass="text-xs text-white border-white-alpha-40 hover:bg-white-alpha-10"
+          (click)="openTracker()"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-5">
+    <!-- Progress Indicator Pills -->
+    <div class="steps-progress-bar flex justify-content-center gap-3 mb-5">
+      <div class="step-indicator" [class.active]="activeStep() >= 1" (click)="goToStep(1)">
+        <span class="step-bubble">1</span>
+        <span class="step-name hidden sm:inline">Expedition & Dates</span>
+      </div>
+      <div class="step-indicator-divider"></div>
+      <div class="step-indicator" [class.active]="activeStep() >= 2" (click)="goToStep(2)">
+        <span class="step-bubble">2</span>
+        <span class="step-name hidden sm:inline">Traveler Details</span>
+      </div>
+      <div class="step-indicator-divider"></div>
+      <div class="step-indicator" [class.active]="activeStep() >= 3" (click)="goToStep(3)">
+        <span class="step-bubble">3</span>
+        <span class="step-name hidden sm:inline">Payment & Confirmation</span>
+      </div>
+    </div>
+
+    <form [formGroup]="bookingForm" (ngSubmit)="submitBooking()">
+      <div class="grid">
+        <!-- Left Form Column -->
+        <div class="col-12 lg:col-8 pr-lg-4">
+
+          <!-- Step 1: Trip Parameters -->
+          <div class="step-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <div class="step-header flex align-items-center gap-3 pb-3 border-bottom-1 border-200">
+              <span class="step-num">1</span>
+              <div>
+                <h3 class="step-title m-0">Select Expedition & Dates</h3>
+                <span class="step-sub text-xs text-muted">Verify departure package and travel party details</span>
+              </div>
+            </div>
+
+            <div class="grid mt-3">
+              <div class="col-12 app-form-group">
+                <label class="app-form-label">
+                  Tour Package <span class="required-star">*</span>
+                </label>
+                <p-select
+                  formControlName="packageId"
+                  [options]="packageOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select an expedition"
+                  styleClass="w-full"
+                ></p-select>
+                @if (isFieldInvalid('packageId')) {
+                  <span class="app-form-error">
+                    <i class="pi pi-exclamation-circle"></i> Package selection is required.
+                  </span>
+                }
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">
+                  Travel Date <span class="required-star">*</span>
+                </label>
+                <p-datepicker
+                  formControlName="travelDate"
+                  [showIcon]="true"
+                  dateFormat="yy-mm-dd"
+                  styleClass="w-full"
+                ></p-datepicker>
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">
+                  Travelers <span class="required-star">*</span>
+                </label>
+                <p-inputnumber
+                  formControlName="travelersCount"
+                  [showButtons]="true"
+                  [min]="1"
+                  [max]="12"
+                  styleClass="w-full"
+                ></p-inputnumber>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Traveler Contact Details -->
+          <div class="step-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <div class="step-header flex align-items-center gap-3 pb-3 border-bottom-1 border-200">
+              <span class="step-num">2</span>
+              <div>
+                <h3 class="step-title m-0">Lead Traveler Information</h3>
+                <span class="step-sub text-xs text-muted">Official passport contact for voucher issuance</span>
+              </div>
+            </div>
+
+            <div class="grid mt-3">
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">First Name <span class="required-star">*</span></label>
+                <input pInputText type="text" formControlName="firstName" placeholder="Arthur" class="w-full" />
+                @if (isFieldInvalid('firstName')) {
+                  <span class="app-form-error">First name is required.</span>
+                }
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">Last Name <span class="required-star">*</span></label>
+                <input pInputText type="text" formControlName="lastName" placeholder="Sterling" class="w-full" />
+                @if (isFieldInvalid('lastName')) {
+                  <span class="app-form-error">Last name is required.</span>
+                }
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">Email Address <span class="required-star">*</span></label>
+                <input pInputText type="email" formControlName="email" placeholder="sterling@voyagecraft.com" class="w-full" />
+                @if (isFieldInvalid('email')) {
+                  <span class="app-form-error">Valid email address required.</span>
+                }
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">Contact Phone <span class="required-star">*</span></label>
+                <input pInputText type="tel" formControlName="phone" placeholder="+1 (555) 234-8900" class="w-full" />
+                @if (isFieldInvalid('phone')) {
+                  <span class="app-form-error">Phone number is required.</span>
+                }
+              </div>
+
+              <div class="col-12 sm:col-6 app-form-group">
+                <label class="app-form-label">Passport / National ID</label>
+                <input pInputText type="text" formControlName="passportNumber" placeholder="Optional for preliminary booking" class="w-full" />
+              </div>
+
+              <div class="col-12 app-form-group">
+                <label class="app-form-label">Special Dietary or Concierge Requests</label>
+                <textarea pTextarea formControlName="specialRequests" rows="3" placeholder="Dietary restrictions, private airport greeting, anniversary arrangements..." class="w-full"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Payment & Guarantee -->
+          <div class="step-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <div class="step-header flex align-items-center gap-3 pb-3 border-bottom-1 border-200">
+              <span class="step-num">3</span>
+              <div>
+                <h3 class="step-title m-0">Payment Method</h3>
+                <span class="step-sub text-xs text-muted">Simulated test transaction (no real charge)</span>
+              </div>
+            </div>
+
+            <div class="payment-methods mt-4 mb-4">
+              <div class="flex flex-column sm:flex-row gap-3">
+                <label class="payment-card flex-1 p-3 border-round-lg border-1 border-200 flex align-items-center gap-2 cursor-pointer" [class.selected]="bookingForm.get('paymentMethod')?.value === 'CreditCard'">
+                  <p-radiobutton value="CreditCard" formControlName="paymentMethod"></p-radiobutton>
+                  <i class="pi pi-credit-card text-teal-700 text-lg"></i>
+                  <span class="font-semibold text-sm">Credit / Debit Card</span>
+                </label>
+
+                <label class="payment-card flex-1 p-3 border-round-lg border-1 border-200 flex align-items-center gap-2 cursor-pointer" [class.selected]="bookingForm.get('paymentMethod')?.value === 'PayPal'">
+                  <p-radiobutton value="PayPal" formControlName="paymentMethod"></p-radiobutton>
+                  <i class="pi pi-paypal text-blue-600 text-lg"></i>
+                  <span class="font-semibold text-sm">PayPal Checkout</span>
+                </label>
+
+                <label class="payment-card flex-1 p-3 border-round-lg border-1 border-200 flex align-items-center gap-2 cursor-pointer" [class.selected]="bookingForm.get('paymentMethod')?.value === 'UPI'">
+                  <p-radiobutton value="UPI" formControlName="paymentMethod"></p-radiobutton>
+                  <i class="pi pi-mobile text-amber-600 text-lg"></i>
+                  <span class="font-semibold text-sm">UPI / QR Express</span>
+                </label>
+              </div>
+            </div>
+
+            @if (bookingForm.get('paymentMethod')?.value === 'CreditCard') {
+              <div class="card-details-box p-3 border-round-lg bg-slate-50 border-1 border-200">
+                <div class="grid">
+                  <div class="col-12 app-form-group">
+                    <label class="app-form-label">Card Number</label>
+                    <input pInputText type="text" formControlName="cardNumber" class="w-full" />
+                  </div>
+                  <div class="col-12 sm:col-6 app-form-group">
+                    <label class="app-form-label">Cardholder Name</label>
+                    <input pInputText type="text" formControlName="cardHolder" class="w-full" />
+                  </div>
+                  <div class="col-6 sm:col-3 app-form-group">
+                    <label class="app-form-label">Expiry (MM/YY)</label>
+                    <input pInputText type="text" formControlName="cardExpiry" class="w-full" />
+                  </div>
+                  <div class="col-6 sm:col-3 app-form-group">
+                    <label class="app-form-label">CVV / CVC</label>
+                    <input pInputText type="password" formControlName="cardCvv" maxlength="4" class="w-full" />
+                  </div>
+                </div>
+              </div>
+            }
+
+            <div class="mt-4 flex align-items-center gap-2">
+              <p-checkbox formControlName="termsAccepted" [binary]="true" inputId="terms"></p-checkbox>
+              <label for="terms" class="text-xs text-700 cursor-pointer">
+                I agree to the <a href="#" class="text-teal-700 font-bold">Terms of Service</a>, booking conditions, and privacy policy.
+              </label>
+            </div>
+            @if (isFieldInvalid('termsAccepted')) {
+              <span class="app-form-error block mt-1">You must accept the terms before booking.</span>
+            }
+          </div>
+        </div>
+
+        <!-- Right Order Summary Column -->
+        <aside class="col-12 lg:col-4">
+          <div class="summary-card p-4 border-round-xl bg-white shadow-sm border-1 border-200 sticky-top">
+            <h3 class="m-0 mb-3 text-900 font-bold text-lg flex align-items-center gap-2">
+              <i class="pi pi-receipt text-teal-700"></i>
+              <span>Reservation Ledger</span>
+            </h3>
+
+            @if (selectedPackage()) {
+              <div class="pkg-preview mb-3 pb-3 border-bottom-1 border-200 flex gap-3">
+                <img [src]="selectedPackage()?.thumbnail" class="w-5rem h-4rem border-round-lg object-cover shadow-1" />
+                <div>
+                  <h4 class="m-0 text-sm font-bold text-900">{{ selectedPackage()?.title }}</h4>
+                  <span class="text-xs text-teal-700 font-medium block mt-1">
+                    {{ selectedPackage()?.destinationName }}, {{ selectedPackage()?.country }}
+                  </span>
+                  <span class="text-xs text-500">{{ selectedPackage()?.durationDays }} Days / {{ selectedPackage()?.durationNights }} Nights</span>
+                </div>
+              </div>
+            }
+
+            <div class="price-breakdown pb-3 border-bottom-1 border-200">
+              <div class="flex justify-content-between text-sm py-1 text-700">
+                <span>Base Expedition Rate</span>
+                <span>${{ basePrice() | number }} / guest</span>
+              </div>
+              <div class="flex justify-content-between text-sm py-1 text-700">
+                <span>Travelers</span>
+                <span>× {{ travelersCount() }}</span>
+              </div>
+              <div class="flex justify-content-between text-sm py-1 text-700 font-semibold">
+                <span>Subtotal</span>
+                <span>${{ subtotal() | number }}</span>
+              </div>
+              <div class="flex justify-content-between text-sm py-1 text-500">
+                <span>Taxes & Sanctuary Fees (10%)</span>
+                <span class="font-semibold text-900">${{ taxesAndFees() | number }}</span>
+              </div>
+              @if (groupDiscount() > 0) {
+                <div class="flex justify-content-between text-sm py-1 text-emerald-600 font-semibold">
+                  <span>Group Privilege Discount (8%)</span>
+                  <span>-${{ groupDiscount() | number }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- Grand Total -->
+            <div class="grand-total-row py-3 flex justify-content-between align-items-baseline">
+              <div>
+                <span class="text-xs text-muted block uppercase font-bold">Total Amount Due</span>
+                <span class="text-xs text-emerald-600 font-semibold">All taxes & luxury transfers included</span>
+              </div>
+              <span class="text-2xl font-extrabold text-900">${{ grandTotal() | number }}</span>
+            </div>
+
+            <p-button
+              type="submit"
+              label="Authorize & Confirm Journey"
+              icon="pi pi-check"
+              [loading]="submitting()"
+              severity="primary"
+              styleClass="w-full p-button-lg shadow-2 mt-2"
+            ></p-button>
+
+            <div class="flex align-items-center justify-content-center gap-2 text-xs text-muted mt-3">
+              <i class="pi pi-lock text-emerald-600"></i>
+              <span>Guaranteed Encrypted Reservation</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </div>
+
+  <!-- Success Confirmation PrimeNG Dialog with Real-Time Refresh -->
+  <p-dialog
+    [(visible)]="successModalVisible"
+    [modal]="true"
+    [closable]="true"
+    [style]="{ width: '500px' }"
+  >
+    <div class="text-center p-3">
+      <div class="w-4rem h-4rem border-circle bg-emerald-50 text-emerald-600 flex align-items-center justify-content-center mx-auto mb-3 font-bold text-2xl">
+        <i class="pi pi-check text-2xl"></i>
+      </div>
+      
+      <h3 class="text-xl font-bold text-900 mb-1">Reservation Confirmed!</h3>
+      <p class="text-secondary text-xs mb-3">
+        Your bespoke expedition has been recorded on the live reservation server.
+      </p>
+
+      <div class="bg-slate-50 p-3 border-round-xl border-1 border-200 text-left text-xs mb-4">
+        <div class="flex justify-content-between align-items-center py-1">
+          <span class="text-muted">Booking Reference:</span>
+          <span class="font-bold text-teal-800 font-mono text-sm">{{ confirmedBooking()?.bookingCode }}</span>
+        </div>
+        <div class="flex justify-content-between py-1">
+          <span class="text-muted">Status:</span>
+          <p-tag
+            [value]="confirmedBooking()?.bookingStatus"
+            [severity]="confirmedBooking()?.bookingStatus === 'Confirmed' ? 'success' : (confirmedBooking()?.bookingStatus === 'Completed' ? 'info' : (confirmedBooking()?.bookingStatus === 'Pending' ? 'warn' : 'danger'))"
+          ></p-tag>
+        </div>
+        <div class="flex justify-content-between py-1">
+          <span class="text-muted">Expedition:</span>
+          <span class="font-semibold text-900">{{ confirmedBooking()?.packageTitle }}</span>
+        </div>
+        <div class="flex justify-content-between py-1">
+          <span class="text-muted">Lead Traveler:</span>
+          <span class="font-semibold text-900">{{ confirmedBooking()?.customerName }}</span>
+        </div>
+        <div class="flex justify-content-between py-1">
+          <span class="text-muted">Departure Date:</span>
+          <span class="font-semibold text-900">{{ confirmedBooking()?.travelDate }}</span>
+        </div>
+        <div class="flex justify-content-between py-1">
+          <span class="text-muted">Total Paid:</span>
+          <span class="font-bold text-900">${{ confirmedBooking()?.totalAmount | number }}</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <p-button
+          routerLink="/profile"
+          [queryParams]="{ tab: 'bookings' }"
+          label="View My Expeditions"
+          icon="pi pi-compass"
+          severity="success"
+          styleClass="flex-1 text-xs"
+          (click)="successModalVisible.set(false)"
+        ></p-button>
+        <p-button
+          routerLink="/"
+          label="Return Home"
+          icon="pi pi-home"
+          severity="primary"
+          styleClass="flex-1 text-xs"
+          (click)="successModalVisible.set(false)"
+        ></p-button>
+      </div>
+    </div>
+  </p-dialog>
+
+  <!-- Live Reservation Tracker Modal -->
+  <p-dialog
+    [(visible)]="trackingModalVisible"
+    header="Track Existing Reservation"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '520px' }"
+  >
+    <div class="p-2">
+      <p class="text-xs text-600 m-0 mb-3">
+        Enter your booking reference code (e.g. <code>VYG-10291</code> or <code>bk-1</code>) to retrieve current status and itinerary details directly from the server.
+      </p>
+
+      <div class="flex gap-2 mb-3">
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="trackBookingCode"
+          placeholder="e.g. VYG-10291"
+          class="flex-1 font-mono uppercase"
+          (keyup.enter)="searchBooking()"
+        />
+        <p-button
+          label="Lookup"
+          icon="pi pi-search"
+          [loading]="trackingLoading()"
+          (click)="searchBooking()"
+          severity="primary"
+        ></p-button>
+      </div>
+
+      @if (trackError()) {
+        <div class="p-2 border-round-lg bg-red-50 text-red-700 text-xs mb-3 flex align-items-center gap-2">
+          <i class="pi pi-exclamation-triangle"></i>
+          <span>{{ trackError() }}</span>
+        </div>
+      }
+
+      @if (trackedBooking(); as b) {
+        <div class="p-3 border-round-xl surface-100 border-1 border-200 text-xs">
+          <div class="flex justify-content-between align-items-center pb-2 border-bottom-1 border-300 mb-2">
+            <div>
+              <span class="font-mono font-bold text-teal-800 text-sm block">{{ b.bookingCode }}</span>
+              <span class="text-900 font-bold">{{ b.packageTitle }}</span>
+            </div>
+            <p-tag
+              [value]="b.bookingStatus"
+              [severity]="b.bookingStatus === 'Confirmed' ? 'success' : (b.bookingStatus === 'Completed' ? 'info' : (b.bookingStatus === 'Pending' ? 'warn' : 'danger'))"
+            ></p-tag>
+          </div>
+
+          <div class="grid py-1">
+            <div class="col-6">
+              <span class="text-500 block">Lead Guest:</span>
+              <strong class="text-900">{{ b.customerName }}</strong>
+            </div>
+            <div class="col-6">
+              <span class="text-500 block">Contact Email:</span>
+              <strong class="text-900">{{ b.customerEmail }}</strong>
+            </div>
+            <div class="col-6 mt-2">
+              <span class="text-500 block">Departure Date:</span>
+              <strong class="text-900">{{ b.travelDate }}</strong>
+            </div>
+            <div class="col-6 mt-2">
+              <span class="text-500 block">Party Size:</span>
+              <strong class="text-900">{{ b.travelersCount }} Travelers</strong>
+            </div>
+            <div class="col-6 mt-2">
+              <span class="text-500 block">Total Amount:</span>
+              <strong class="text-teal-800 font-bold">${{ b.totalAmount | number }}</strong>
+            </div>
+            <div class="col-6 mt-2">
+              <span class="text-500 block">Payment Status:</span>
+              <p-tag [value]="b.paymentStatus" [severity]="b.paymentStatus === 'Paid' ? 'success' : 'warn'"></p-tag>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </p-dialog>
+</div>

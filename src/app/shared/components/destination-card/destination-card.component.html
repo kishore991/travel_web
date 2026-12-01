@@ -1,0 +1,47 @@
+<div class="destination-card">
+  <div class="dest-image-wrapper">
+    <img [src]="destination().image" [alt]="destination().name" class="dest-image" loading="lazy" />
+    <div class="dest-overlay"></div>
+
+    <div class="dest-badges-top">
+      <span class="category-chip">{{ destination().category }}</span>
+      @if (destination().featured) {
+        <span class="featured-chip">
+          <i class="pi pi-star-fill text-xs"></i>
+          <span>Featured</span>
+        </span>
+      }
+    </div>
+
+    <div class="dest-info-bottom">
+      <div class="dest-location">
+        <i class="pi pi-map-marker"></i>
+        <span>{{ destination().country }} • {{ destination().region }}</span>
+      </div>
+      <h3 class="dest-name">{{ destination().name }}</h3>
+      
+      <div class="dest-meta-row">
+        <div class="dest-price-box">
+          <span class="dest-price-label">Starting From</span>
+          <span class="dest-price-val">${{ destination().startingPrice | number }}</span>
+        </div>
+
+        <div class="dest-rating-pill">
+          <i class="pi pi-star-fill"></i>
+          <span>{{ destination().rating }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dest-hover-action">
+    <p-button
+      [routerLink]="['/packages']"
+      [queryParams]="{ destination: destination().id }"
+      label="View Tours"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      styleClass="w-full p-button-sm font-semibold"
+    ></p-button>
+  </div>
+</div>

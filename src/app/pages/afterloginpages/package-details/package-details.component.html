@@ -1,0 +1,258 @@
+@if (loading()) {
+  <div class="flex flex-column align-items-center justify-content-center py-8" style="min-height: 50vh;">
+    <p-progressSpinner styleClass="w-4rem h-4rem" strokeWidth="4"></p-progressSpinner>
+    <p class="text-500 font-medium mt-3">Loading itinerary details...</p>
+  </div>
+} @else if (package()) {
+  <div class="package-details-page">
+    <!-- Hero Banner Image -->
+    <section class="banner-section">
+      <img [src]="activeImage()" [alt]="package()?.title" class="banner-img" />
+      <div class="banner-gradient"></div>
+
+      <div class="banner-content container">
+        <a routerLink="/packages" class="back-link">
+          <i class="pi pi-arrow-left"></i>
+          <span>Back to all packages</span>
+        </a>
+
+        <div class="banner-tags mt-3 mb-2 flex align-items-center gap-2">
+          <p-tag [value]="package()?.category" severity="secondary"></p-tag>
+          <span class="location-badge">
+            <i class="pi pi-map-marker text-xs"></i>
+            {{ package()?.destinationName }}, {{ package()?.country }}
+          </span>
+        </div>
+
+        <h1 class="package-title text-white">{{ package()?.title }}</h1>
+        <p class="package-sub text-slate-200">{{ package()?.subtitle }}</p>
+      </div>
+    </section>
+
+    <!-- Photo Gallery Strip -->
+    @if (package()?.gallery && package()!.gallery.length > 0) {
+      <div class="gallery-strip py-2">
+        <div class="container flex align-items-center gap-2 overflow-x-auto">
+          <img
+            [src]="package()?.thumbnail"
+            class="thumb-img"
+            [class.active]="activeImage() === package()?.thumbnail"
+            (click)="setImage(package()!.thumbnail)"
+          />
+          @for (img of package()!.gallery; track img) {
+            <img
+              [src]="img"
+              class="thumb-img"
+              [class.active]="activeImage() === img"
+              (click)="setImage(img)"
+            />
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Main Content Details Grid -->
+    <div class="container details-container py-5">
+      <div class="grid">
+        <!-- Left Column: Details, Itinerary, Inclusions, Reviews -->
+        <div class="col-12 lg:col-8 pr-lg-4">
+          <!-- Overview Section -->
+          <div class="detail-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <h2 class="section-title">Expedition Overview</h2>
+            <p class="overview-text">{{ package()?.description }}</p>
+
+            <div class="grid highlight-grid mt-3">
+              <div class="col-6 sm:col-3 highlight-item">
+                <i class="pi pi-clock text-teal-600"></i>
+                <div>
+                  <span class="label">Duration</span>
+                  <span class="val">{{ package()?.durationDays }}D / {{ package()?.durationNights }}N</span>
+                </div>
+              </div>
+              <div class="col-6 sm:col-3 highlight-item">
+                <i class="pi pi-users text-teal-600"></i>
+                <div>
+                  <span class="label">Max Group</span>
+                  <span class="val">{{ package()?.groupSizeMax }} Guests</span>
+                </div>
+              </div>
+              <div class="col-6 sm:col-3 highlight-item">
+                <i class="pi pi-star-fill text-yellow-500"></i>
+                <div>
+                  <span class="label">Rating</span>
+                  <span class="val">{{ package()?.rating }} ({{ package()?.reviewsCount }} reviews)</span>
+                </div>
+              </div>
+              <div class="col-6 sm:col-3 highlight-item">
+                <i class="pi pi-map text-teal-600"></i>
+                <div>
+                  <span class="label">Region</span>
+                  <span class="val">{{ package()?.destinationName }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Day-by-Day Itinerary -->
+          @if (package()?.itinerary && package()!.itinerary.length > 0) {
+            <div class="detail-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+              <h2 class="section-title mb-4">Day-by-Day Itinerary</h2>
+
+              <div class="itinerary-list">
+                @for (day of package()!.itinerary; track day.day) {
+                  <div class="itinerary-item">
+                    <div class="itinerary-day-badge">Day {{ day.day }}</div>
+                    <div class="itinerary-content">
+                      <h4 class="itinerary-title">{{ day.title }}</h4>
+                      <p class="itinerary-desc">{{ day.description }}</p>
+
+                      <div class="flex flex-wrap gap-4 text-xs text-muted mt-2 pt-2 border-top-1 border-100">
+                        @if (day.meals && day.meals.length > 0) {
+                          <span class="flex align-items-center gap-1">
+                            <i class="pi pi-apple text-teal-600"></i>
+                            <strong>Meals:</strong> {{ day.meals.join(', ') }}
+                          </span>
+                        }
+                        @if (day.hotel) {
+                          <span class="flex align-items-center gap-1">
+                            <i class="pi pi-building text-teal-600"></i>
+                            <strong>Lodging:</strong> {{ day.hotel }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Included & Excluded Facilities -->
+          <div class="detail-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <h2 class="section-title mb-4">Privileges & Inclusions</h2>
+
+            <div class="grid">
+              <div class="col-12 md:col-6">
+                <h4 class="text-emerald-700 text-sm font-bold uppercase tracking-wider mb-3 flex align-items-center gap-2">
+                  <i class="pi pi-check-circle"></i>
+                  <span>Included Services</span>
+                </h4>
+                <ul class="facilities-list included">
+                  @for (item of package()?.included; track item) {
+                    <li>
+                      <i class="pi pi-check text-emerald-600"></i>
+                      <span>{{ item }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="col-12 md:col-6">
+                <h4 class="text-slate-600 text-sm font-bold uppercase tracking-wider mb-3 flex align-items-center gap-2">
+                  <i class="pi pi-times-circle"></i>
+                  <span>Excluded Amenities</span>
+                </h4>
+                <ul class="facilities-list excluded">
+                  @for (item of package()?.excluded; track item) {
+                    <li>
+                      <i class="pi pi-minus text-slate-400"></i>
+                      <span>{{ item }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Verified Guest Reviews -->
+          <div class="detail-card mb-4 p-4 border-round-xl bg-white shadow-sm border-1 border-200">
+            <div class="flex justify-content-between align-items-center mb-4">
+              <div>
+                <h2 class="section-title m-0">Verified Guest Reviews</h2>
+                <span class="text-xs text-muted">Authentic reflections from seasoned explorers</span>
+              </div>
+              <div class="flex align-items-center gap-2 bg-slate-50 px-3 py-1 border-round-lg border-1 border-200">
+                <i class="pi pi-star-fill text-yellow-500"></i>
+                <span class="font-bold text-900">{{ package()?.rating }} / 5.0</span>
+              </div>
+            </div>
+
+            @if (reviews().length > 0) {
+              <div class="reviews-list">
+                @for (rev of reviews(); track rev.id) {
+                  <div class="review-item p-3 border-round-lg bg-slate-50 mb-3 border-1 border-100">
+                    <div class="flex justify-content-between align-items-center mb-2">
+                      <div class="flex align-items-center gap-2">
+                        <span class="font-bold text-900 text-sm">{{ rev.customerName }}</span>
+                        @if (rev.verified) {
+                          <p-tag value="Verified Journey" severity="success" icon="pi pi-check" styleClass="text-xs py-0"></p-tag>
+                        }
+                      </div>
+                      <span class="text-xs text-muted">{{ rev.date }}</span>
+                    </div>
+
+                    <p-rating [(ngModel)]="rev.rating" [readonly]="true" styleClass="mb-2"></p-rating>
+                    <h5 class="text-sm font-bold text-800 m-0 mb-1">{{ rev.title }}</h5>
+                    <p class="text-xs text-secondary line-height-3 m-0">{{ rev.comment }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-sm text-muted">No reviews recorded yet for this expedition.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Booking Summary Card -->
+        <aside class="col-12 lg:col-4">
+          <div class="sticky-booking-card p-4 border-round-2xl bg-white shadow-lg border-1 border-200">
+            <div class="flex justify-content-between align-items-baseline mb-3 pb-3 border-bottom-1 border-200">
+              <div>
+                <span class="text-xs text-muted uppercase font-bold tracking-wider">All-Inclusive Rate</span>
+                <div class="flex align-items-baseline gap-1 mt-1">
+                  <span class="text-3xl font-extrabold text-900">${{ package()?.price | number }}</span>
+                  <span class="text-xs text-500">/ person</span>
+                </div>
+              </div>
+              <p-tag value="Best Rate Guarantee" severity="info" styleClass="text-xs"></p-tag>
+            </div>
+
+            <div class="booking-features-list mb-4">
+              <div class="feature-row flex align-items-center gap-2 py-2 text-sm text-700">
+                <i class="pi pi-calendar-check text-teal-600"></i>
+                <span>Complimentary 30-day rescheduling</span>
+              </div>
+              <div class="feature-row flex align-items-center gap-2 py-2 text-sm text-700">
+                <i class="pi pi-shield text-teal-600"></i>
+                <span>100% Escrow protected deposit</span>
+              </div>
+              <div class="feature-row flex align-items-center gap-2 py-2 text-sm text-700">
+                <i class="pi pi-compass text-teal-600"></i>
+                <span>Includes private chauffeured transfers</span>
+              </div>
+            </div>
+
+            <!-- PrimeNG Booking Action -->
+            <p-button
+              [routerLink]="['/booking']"
+              [queryParams]="{ packageId: package()?.id }"
+              label="Reserve This Journey"
+              icon="pi pi-calendar-plus"
+              severity="primary"
+              styleClass="w-full p-button-lg shadow-2 mb-3"
+            ></p-button>
+
+            <p-button
+              routerLink="/contact"
+              label="Contact Expedition Concierge"
+              icon="pi pi-envelope"
+              [outlined]="true"
+              severity="secondary"
+              styleClass="w-full p-button-sm"
+            ></p-button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+}
