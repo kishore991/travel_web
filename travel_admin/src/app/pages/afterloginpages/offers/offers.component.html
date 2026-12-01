@@ -6,40 +6,61 @@
     breadcrumb="Business Management / Offers"
     (refresh)="loadData()"
   >
-    <button pButton label="New Offer" icon="pi pi-plus" class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1" (click)="openOfferDialog('add')"></button>
+    <button
+      pButton
+      label="New Offer"
+      icon="pi pi-plus"
+      class="p-button-primary p-button-sm border-round-lg font-semibold shadow-1"
+      (click)="openOfferDialog('add')"
+    ></button>
   </app-common-page-header>
 
   <div class="grid mb-4">
     <div class="col-12 sm:col-6 lg:col-3">
-      <app-common-kpi-card label="Live Campaigns" [value]="liveCampaignsCount()" icon="pi pi-percentage" color="teal"></app-common-kpi-card>
+      <app-common-kpi-card
+        label="Live Campaigns"
+        [value]="liveCampaignsCount()"
+        icon="pi pi-percentage"
+        color="teal"
+      ></app-common-kpi-card>
     </div>
     <div class="col-12 sm:col-6 lg:col-3">
-      <app-common-kpi-card label="Packages Linked" [value]="packagesLinkedCount()" icon="pi pi-map" color="blue"></app-common-kpi-card>
+      <app-common-kpi-card
+        label="Packages Linked"
+        [value]="packagesLinkedCount()"
+        icon="pi pi-map"
+        color="blue"
+      ></app-common-kpi-card>
     </div>
     <div class="col-12 sm:col-6 lg:col-3">
-      <app-common-kpi-card label="Attributed Bookings" [value]="attributedBookingsCount()" icon="pi pi-shopping-bag" color="green"></app-common-kpi-card>
+      <app-common-kpi-card
+        label="Attributed Bookings"
+        [value]="attributedBookingsCount()"
+        icon="pi pi-shopping-bag"
+        color="green"
+      ></app-common-kpi-card>
     </div>
     <div class="col-12 sm:col-6 lg:col-3">
-      <app-common-kpi-card label="Campaign Value" [value]="totalCampaignValue()" icon="pi pi-chart-line" color="amber"></app-common-kpi-card>
+      <app-common-kpi-card
+        label="Campaign Value"
+        [value]="totalCampaignValue()"
+        icon="pi pi-chart-line"
+        color="amber"
+      ></app-common-kpi-card>
     </div>
   </div>
-
-
-
-
-
   <div class="surface-card p-4 border-round-xl shadow-1 border-1 border-100">
-    <div class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3">
-      <app-common-search placeholder="Search promotions..." [(query)]="searchTerm"></app-common-search>
-      <span class="text-xs text-500 font-semibold">Total {{ offersTable.totalRecords() }} totalRecords
-        
+    <div
+      class="flex flex-column sm:flex-row justify-content-between align-items-center gap-3 mb-3"
+    >
+      <app-common-search
+        placeholder="Search promotions..."
+        [(query)]="searchTerm"
+      ></app-common-search>
+      <span class="text-xs text-500 font-semibold"
+        >Total {{ offersTable.totalRecords() }} totalRecords
       </span>
     </div>
-
-
-
-
-
 
     <app-common-table
       #offersTable
