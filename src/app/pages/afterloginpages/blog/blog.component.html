@@ -1,0 +1,221 @@
+<div class="blog-page">
+  <!-- Journal Hero Section -->
+  <section class="journal-hero">
+    <div class="hero-overlay"></div>
+    <div class="container relative z-2 py-8 text-center">
+      <div class="inline-flex align-items-center gap-2 px-3 py-1 border-round-3xl bg-white-alpha-10 text-teal-300 text-xs font-bold uppercase tracking-wider mb-3">
+        <i class="pi pi-sparkles"></i>
+        <span>The VoyageCraft Gazette & Field Guides</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-white tracking-tight m-0 mb-3">
+        Curated Itineraries & Luxury Guides
+      </h1>
+      <p class="text-slate-200 text-sm sm:text-base max-w-36rem mx-auto line-height-3 m-0">
+        Privileged backstage access, sommelier cellar secrets, and insider expedition reports penned by our worldwide private concierge team.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="search-bar-wrapper mt-5 max-w-28rem mx-auto relative">
+        <i class="pi pi-search absolute search-icon text-400"></i>
+        <input
+          pInputText
+          type="text"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Search guides, destinations, or authors..."
+          class="w-full search-input border-round-3xl py-3 pl-5 pr-4 shadow-3"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <div class="container py-6">
+    <!-- Category Filter Tabs -->
+    <div class="category-tabs-row flex flex-wrap align-items-center justify-content-center gap-2 mb-6">
+      @for (cat of categories; track cat) {
+        <button
+          type="button"
+          class="cat-pill-btn"
+          [class.active]="selectedCategory() === cat"
+          (click)="selectCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+
+    <!-- Featured Story Hero Card (Show if 'All' or matches category) -->
+    @if (featuredArticle() && selectedCategory() === 'All' && !searchQuery()) {
+      <div class="featured-hero-card mb-6 border-round-2xl overflow-hidden shadow-2 grid m-0">
+        <div class="col-12 lg:col-7 p-0 relative">
+          <img
+            [src]="featuredArticle()!.coverImage"
+            [alt]="featuredArticle()!.title"
+            class="w-full h-full object-cover block min-h-20rem"
+          />
+          <div class="featured-badge absolute top-0 left-0 m-3 px-3 py-1 border-round-xl bg-amber-500 text-white font-bold text-xs shadow-2 flex align-items-center gap-1">
+            <i class="pi pi-star-fill text-xs"></i>
+            <span>Featured Guide</span>
+          </div>
+        </div>
+        <div class="col-12 lg:col-5 p-4 sm:p-5 flex flex-column justify-content-between surface-card">
+          <div>
+            <div class="flex align-items-center gap-2 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-1 border-round-md">
+                {{ featuredArticle()!.category }}
+              </span>
+              <span class="text-xs text-400 font-mono flex align-items-center gap-1">
+                <i class="pi pi-clock text-xs"></i> {{ featuredArticle()!.readTime }}
+              </span>
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-900 line-height-2 mb-3">
+              <a [routerLink]="['/blog', featuredArticle()!.id]" class="hover:text-teal-700 no-underline text-900 transition-colors">
+                {{ featuredArticle()!.title }}
+              </a>
+            </h2>
+
+            <p class="text-sm text-600 line-height-3 m-0 mb-4">
+              {{ featuredArticle()!.summary }}
+            </p>
+          </div>
+
+          <div class="pt-3 border-top-1 border-100 flex align-items-center justify-content-between">
+            <div class="flex align-items-center gap-2">
+              <img
+                [src]="featuredArticle()!.author.avatar"
+                [alt]="featuredArticle()!.author.name"
+                class="w-2rem h-2rem border-round-circle object-cover shadow-1"
+              />
+              <div>
+                <span class="text-xs font-bold text-900 block line-height-1">{{ featuredArticle()!.author.name }}</span>
+                <span class="text-xs text-500">{{ featuredArticle()!.author.role }}</span>
+              </div>
+            </div>
+
+            <a
+              [routerLink]="['/blog', featuredArticle()!.id]"
+              class="read-guide-btn"
+              style="background-color: #0f766e !important; color: #ffffff !important; display: inline-flex !important; align-items: center !important; gap: 0.5rem !important; padding: 0.65rem 1.25rem !important; border-radius: 12px !important; font-size: 0.82rem !important; font-weight: 700 !important; text-decoration: none !important; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;"
+            >
+              <span style="color: #ffffff !important; font-weight: 700 !important;">Read Guide</span>
+              <i class="pi pi-arrow-right" style="color: #ffffff !important; font-size: 0.75rem !important;"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Guides Articles Grid -->
+    @if (filteredArticles().length > 0) {
+      <div class="grid">
+        @for (article of filteredArticles(); track article.id) {
+          <div class="col-12 md:col-6 lg:col-4 mb-4">
+            <article class="guide-card surface-card border-round-2xl overflow-hidden shadow-1 border-1 border-100 flex flex-column h-full transition-all">
+              <!-- Photography Thumbnail -->
+              <div class="guide-thumb-box relative overflow-hidden">
+                <a [routerLink]="['/blog', article.id]" class="block">
+                  <img [src]="article.coverImage" [alt]="article.title" class="w-full h-14rem object-cover block guide-thumb-img" />
+                </a>
+                <span class="category-tag absolute top-0 left-0 m-3 px-3 py-1 border-round-lg text-xs font-bold bg-white-alpha-90 text-teal-800 shadow-1 backdrop-blur">
+                  {{ article.category }}
+                </span>
+                <span class="read-time-pill absolute bottom-0 right-0 m-3 px-2 py-1 border-round-md text-xs font-bold bg-black-alpha-70 text-white font-mono">
+                  {{ article.readTime }}
+                </span>
+              </div>
+
+              <!-- Card Content -->
+              <div class="p-4 flex-1 flex flex-column justify-content-between">
+                <div>
+                  <div class="text-xs text-400 font-mono mb-2 flex align-items-center gap-1">
+                    <i class="pi pi-calendar text-xs"></i>
+                    <span>{{ article.publishedAt }}</span>
+                  </div>
+
+                  <h3 class="text-lg font-bold text-900 line-height-2 m-0 mb-2">
+                    <a [routerLink]="['/blog', article.id]" class="card-title-link">
+                      {{ article.title }}
+                    </a>
+                  </h3>
+
+                  <p class="text-xs text-600 line-height-3 m-0 mb-3 text-overflow-ellipsis overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+                    {{ article.summary }}
+                  </p>
+                </div>
+
+                <!-- Footer: Author & Read Link -->
+                <div class="pt-3 border-top-1 border-100 flex align-items-center justify-content-between mt-auto">
+                  <div class="flex align-items-center gap-2">
+                    <img [src]="article.author.avatar" [alt]="article.author.name" class="w-2rem h-2rem border-round-circle object-cover shadow-1" />
+                    <div class="overflow-hidden">
+                      <span class="text-xs font-bold text-900 block truncate" style="max-width: 120px;">{{ article.author.name }}</span>
+                      <span class="text-xs text-500 block truncate" style="max-width: 120px;">{{ article.author.role }}</span>
+                    </div>
+                  </div>
+
+                  <a [routerLink]="['/blog', article.id]" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex align-items-center gap-1 no-underline">
+                    <span>Read</span>
+                    <i class="pi pi-arrow-right text-xs"></i>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Empty State -->
+      <div class="surface-card p-6 border-round-2xl text-center border-1 border-100 max-w-28rem mx-auto my-6">
+        <i class="pi pi-compass text-4xl text-300 mb-3 block"></i>
+        <h3 class="text-lg font-bold text-900 m-0 mb-1">No guides found</h3>
+        <p class="text-xs text-500 line-height-2 mb-4">
+          No articles match your search criteria in "{{ selectedCategory() }}". Try selecting "All" or using different keywords.
+        </p>
+        <p-button
+          label="Clear Filters"
+          icon="pi pi-filter-slash"
+          [outlined]="true"
+          size="small"
+          styleClass="border-round-xl"
+          (click)="clearFilters()"
+        ></p-button>
+      </div>
+    }
+  </div>
+
+  <!-- Newsletter Gazette Callout Banner -->
+  <section class="gazette-banner py-7">
+    <div class="container text-center max-w-32rem mx-auto">
+      <div class="gazette-icon-circle mb-3 mx-auto flex align-items-center justify-content-center">
+        <i class="pi pi-envelope text-xl text-teal-400"></i>
+      </div>
+      <h3 class="gazette-title text-2xl sm:text-3xl font-bold m-0 mb-2">Subscribe to The VoyageCraft Gazette</h3>
+      <p class="gazette-subtitle text-xs sm:text-sm line-height-3 mb-4">
+        Receive unreleased private itineraries, invitation-only chalet previews, and seasonal sommelier guides directly to your inbox.
+      </p>
+      <div class="gazette-form-row flex flex-column sm:flex-row gap-2 justify-content-center">
+        <input
+          pInputText
+          type="email"
+          [ngModel]="gazetteEmail()"
+          (ngModelChange)="gazetteEmail.set($event)"
+          (keyup.enter)="onSubscribeGazette()"
+          placeholder="Your private email address"
+          class="gazette-input w-full sm:w-20rem text-xs py-2 px-3 border-round-xl"
+        />
+        <button
+          type="button"
+          (click)="onSubscribeGazette()"
+          class="gazette-btn"
+          style="background-color: #0f766e !important; border: 1px solid #0f766e !important; color: #ffffff !important; font-weight: 700 !important; font-size: 0.82rem !important; padding: 0.65rem 1.4rem !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0.5rem !important; cursor: pointer !important; transition: all 0.2s ease !important; box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25) !important;"
+        >
+          <i class="pi pi-bell" style="color: #ffffff !important; font-size: 0.85rem !important;"></i>
+          <span style="color: #ffffff !important; font-weight: 700 !important;">Subscribe</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+

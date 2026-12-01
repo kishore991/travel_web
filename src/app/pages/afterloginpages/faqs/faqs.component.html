@@ -1,0 +1,156 @@
+<div class="faqs-page">
+  <!-- Hero Section -->
+  <section class="faqs-hero">
+    <div class="hero-overlay"></div>
+    <div class="container relative z-2 py-8 text-center text-white">
+      <div class="inline-flex align-items-center gap-2 px-3 py-1 border-round-3xl bg-white-alpha-10 text-teal-300 text-xs font-bold uppercase tracking-wider mb-3">
+        <i class="pi pi-shield"></i>
+        <span>Concierge Protocols & Policies</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight m-0 mb-3">
+        Frequently Asked Questions
+      </h1>
+      <p class="text-slate-200 text-sm sm:text-base max-w-36rem mx-auto line-height-3 m-0">
+        Everything you need to know about our comprehensive travel insurance, VIP consular fast-tracking, cancellation rules, and private banking payment methods.
+      </p>
+
+      <!-- Search Input -->
+      <div class="search-bar-wrapper mt-5 max-w-28rem mx-auto relative">
+        <i class="pi pi-search absolute search-icon text-400"></i>
+        <input
+          pInputText
+          type="text"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Search policies, visas, insurance, or wire rules..."
+          class="w-full search-input border-round-3xl py-3 pl-5 pr-4 shadow-3"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <div class="container py-7">
+    <!-- Category Filter Tabs -->
+    <div class="category-tabs-row flex flex-wrap align-items-center justify-content-center gap-2 mb-6">
+      @for (cat of categories; track cat) {
+        <button
+          type="button"
+          class="cat-pill-btn"
+          [class.active]="selectedCategory() === cat"
+          (click)="selectCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+
+    <!-- FAQ Accordion List -->
+    <div class="max-w-44rem mx-auto">
+      @if (loading()) {
+        <div class="text-center py-6">
+          <i class="pi pi-spin pi-spinner text-3xl text-teal-600 mb-2 block"></i>
+          <span class="text-xs text-500 font-semibold">Loading official policies...</span>
+        </div>
+      } @else if (filteredFaqs().length > 0) {
+        <div class="flex flex-column gap-3">
+          @for (faq of filteredFaqs(); track faq.id; let i = $index) {
+            <div
+              class="faq-accordion-card surface-card border-round-xl border-1 border-100 shadow-1 overflow-hidden transition-all"
+              [class.card-open]="isOpen(faq.id)"
+            >
+              <!-- Question Header (Click to Toggle) -->
+              <button
+                type="button"
+                class="faq-header-btn w-full p-4 flex align-items-center justify-content-between text-left bg-transparent border-none cursor-pointer"
+                (click)="toggleFaq(faq.id)"
+                [attr.aria-expanded]="isOpen(faq.id)"
+              >
+                <div class="flex align-items-center gap-3 pr-3">
+                  <span class="faq-number font-mono text-xs font-bold text-teal-700 bg-teal-50 w-2rem h-2rem border-round-circle flex align-items-center justify-content-center flex-shrink-0">
+                    0{{ i + 1 }}
+                  </span>
+                  <div>
+                    <span class="text-xs font-bold text-teal-700 uppercase tracking-wider block mb-1">
+                      {{ faq.category }}
+                      @if (faq.popular) {
+                        <span class="ml-2 inline-flex align-items-center gap-1 text-amber-600 bg-amber-50 px-2 py-0 border-round">
+                          <i class="pi pi-star-fill text-xs"></i> Popular
+                        </span>
+                      }
+                    </span>
+                    <h3 class="m-0 text-base sm:text-lg font-bold text-900 line-height-2">
+                      {{ faq.question }}
+                    </h3>
+                  </div>
+                </div>
+
+                <div class="chevron-wrapper flex-shrink-0">
+                  <i
+                    class="pi pi-chevron-down text-sm text-600 transition-transform transition-duration-200"
+                    [class.rotate-180]="isOpen(faq.id)"
+                  ></i>
+                </div>
+              </button>
+
+              <!-- Answer Body (Shown when Open) -->
+              @if (isOpen(faq.id)) {
+                <div class="faq-answer-body px-4 pb-4 pt-1">
+                  <div class="p-3 border-round-lg bg-teal-50-alpha border-left-3 border-teal-600 text-sm text-700 line-height-3">
+                    {{ faq.answer }}
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Empty State -->
+        <div class="surface-card p-6 border-round-2xl text-center border-1 border-100 max-w-28rem mx-auto my-6">
+          <i class="pi pi-question-circle text-4xl text-300 mb-3 block"></i>
+          <h3 class="text-lg font-bold text-900 m-0 mb-1">No matching questions</h3>
+          <p class="text-xs text-500 line-height-2 mb-4">
+            We could not find any questions matching your query in "{{ selectedCategory() }}".
+          </p>
+          <button
+            type="button"
+            class="cat-pill-btn active mx-auto"
+            (click)="selectedCategory.set('All'); searchQuery.set('')"
+          >
+            Reset Filters
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Concierge Assistance Callout Card -->
+    <div class="max-w-44rem mx-auto mt-6">
+      <div class="surface-900 text-white p-5 border-round-2xl shadow-3 flex flex-column sm:flex-row align-items-center justify-content-between gap-4">
+        <div>
+          <span class="text-teal-400 font-bold text-xs uppercase tracking-wider block mb-1">Still Have Questions?</span>
+          <h3 class="text-xl font-bold m-0 mb-2">Speak Directly with Our Senior Concierge</h3>
+          <p class="text-slate-300 text-xs line-height-3 m-0">
+            For diplomatic security briefings, bespoke charter contracts, or private wire settlement queries, our Geneva and London desks are available 24/7.
+          </p>
+        </div>
+        <div class="flex flex-column sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto">
+          <a
+            routerLink="/contact"
+            class="inline-flex align-items-center justify-content-center gap-2 px-4 py-2 border-round-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs no-underline transition-colors shadow-2"
+          >
+            <i class="pi pi-comments text-xs"></i>
+            <span>Contact Desk</span>
+          </a>
+          <a
+            routerLink="/booking"
+            class="inline-flex align-items-center justify-content-center gap-2 px-4 py-2 border-round-xl border-1 border-white-alpha-30 hover:bg-white-alpha-10 text-white font-semibold text-xs no-underline transition-colors"
+          >
+            <i class="pi pi-compass text-xs"></i>
+            <span>Plan Expedition</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

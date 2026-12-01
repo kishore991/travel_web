@@ -1,0 +1,188 @@
+<header class="luxury-navbar" [class.scrolled]="isScrolled()">
+  <div class="nav-container flex justify-content-between align-items-center">
+    <!-- Brand Logo -->
+    <a routerLink="/" class="nav-brand flex align-items-center gap-2">
+      <div class="logo-mark">
+        <i class="pi pi-compass"></i>
+      </div>
+      <div class="logo-text">
+        <span class="brand-title">VoyageCraft</span>
+        <span class="brand-tagline">Bespoke Expeditions</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="nav-links flex align-items-center gap-4 hidden lg:flex">
+      @for (item of navItems; track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          class="nav-item"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <!-- Desktop Actions -->
+    <div class="nav-actions flex align-items-center gap-3">
+      @if (isLoggedIn()) {
+        <!-- Logged In User Dropdown -->
+        <div class="user-profile-menu-container relative hidden sm:block">
+          <button 
+            type="button" 
+            class="user-profile-btn flex align-items-center gap-2" 
+            (click)="toggleUserMenu()"
+            aria-label="User account menu"
+          >
+            <img 
+              [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'" 
+              [alt]="currentUser()?.name" 
+              class="user-nav-avatar"
+            />
+            <div class="user-nav-info text-left">
+              <span class="user-nav-name">{{ currentUser()?.name?.split(' ')?.[0] || 'Traveler' }}</span>
+              <span class="user-nav-tier">{{ currentUser()?.membershipTier || 'Black Diamond' }}</span>
+            </div>
+            <i class="pi pi-chevron-down text-xs text-500 ml-1"></i>
+          </button>
+
+          @if (userMenuOpen()) {
+            <div class="user-dropdown-menu">
+              <div class="menu-header">
+                <span class="font-bold text-sm block text-900">{{ currentUser()?.name }}</span>
+                <span class="text-xs text-500 block truncate">{{ currentUser()?.email }}</span>
+                <div class="mt-2 flex align-items-center justify-content-between">
+                  <span class="text-xs font-semibold text-primary">{{ currentUser()?.rewardPoints?.toLocaleString() || '24,500' }} Miles</span>
+                  <p-tag [value]="currentUser()?.membershipTier || 'VIP'" severity="warn" styleClass="text-xs py-0"></p-tag>
+                </div>
+              </div>
+              <div class="menu-divider"></div>
+              <a routerLink="/profile" (click)="userMenuOpen.set(false)" class="menu-item">
+                <i class="pi pi-user"></i>
+                <span>VIP Dossier & Profile</span>
+              </a>
+              <a routerLink="/profile" [queryParams]="{ tab: 'bookings' }" (click)="userMenuOpen.set(false)" class="menu-item">
+                <i class="pi pi-compass"></i>
+                <span>My Expeditions</span>
+              </a>
+              <a routerLink="/profile" [queryParams]="{ tab: 'security' }" (click)="userMenuOpen.set(false)" class="menu-item">
+                <i class="pi pi-lock"></i>
+                <span>Password & Security</span>
+              </a>
+              <div class="menu-divider"></div>
+              <button type="button" class="menu-item text-danger w-full text-left" (click)="logout()">
+                <i class="pi pi-power-off"></i>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Logged Out Sign In link -->
+        <a routerLink="/auth/login" class="nav-login-link hidden sm:inline-flex align-items-center gap-2 text-sm font-semibold">
+          <i class="pi pi-user text-sm"></i>
+          <span>Sign In</span>
+        </a>
+      }
+
+      <p-button
+        routerLink="/booking"
+        label="Book Journey"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        severity="primary"
+        styleClass="p-button-sm shadow-1"
+      ></p-button>
+
+      <button
+        type="button"
+        class="mobile-toggle-btn lg:hidden"
+        (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+        aria-label="Toggle navigation"
+      >
+        <i class="pi pi-bars text-lg"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<p-drawer [(visible)]="mobileMenuOpen" position="right" [style]="{ width: '300px' }">
+  <div class="mobile-drawer-content flex flex-column h-full justify-content-between p-3">
+    <div>
+      <div class="flex align-items-center gap-2 pb-3 mb-3 border-bottom-1 border-200">
+        <div class="logo-mark-sm">
+          <i class="pi pi-compass"></i>
+        </div>
+        <div>
+          <div class="font-bold text-900 text-lg">VoyageCraft</div>
+          <div class="text-xs text-500 font-semibold tracking-wider uppercase">Expeditions</div>
+        </div>
+      </div>
+
+      <div class="flex flex-column gap-1">
+        @for (item of navItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            (click)="mobileMenuOpen.set(false)"
+            class="mobile-nav-link"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </div>
+    </div>
+
+    <div class="pt-4 border-top-1 border-200 flex flex-column gap-2">
+      @if (isLoggedIn()) {
+        <div class="mobile-user-card p-2 border-round surface-100 mb-2">
+          <div class="flex align-items-center gap-2 mb-2">
+            <img [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'" class="w-2rem h-2rem border-circle" />
+            <div class="overflow-hidden">
+              <span class="font-bold text-sm block text-900 truncate">{{ currentUser()?.name }}</span>
+              <span class="text-xs text-500 block truncate">{{ currentUser()?.membershipTier }}</span>
+            </div>
+          </div>
+          <div class="flex flex-column gap-1">
+            <a routerLink="/profile" (click)="mobileMenuOpen.set(false)" class="text-sm font-semibold p-2 border-round surface-hover text-700 flex align-items-center gap-2">
+              <i class="pi pi-user text-xs"></i>
+              <span>VIP Profile</span>
+            </a>
+            <a routerLink="/profile" [queryParams]="{ tab: 'bookings' }" (click)="mobileMenuOpen.set(false)" class="text-sm font-semibold p-2 border-round surface-hover text-700 flex align-items-center gap-2">
+              <i class="pi pi-compass text-xs"></i>
+              <span>My Expeditions</span>
+            </a>
+          </div>
+        </div>
+
+        <p-button
+          (click)="logout()"
+          label="Sign Out"
+          icon="pi pi-power-off"
+          severity="danger"
+          styleClass="w-full p-button-outlined"
+        ></p-button>
+      } @else {
+        <p-button
+          routerLink="/auth/login"
+          (click)="mobileMenuOpen.set(false)"
+          label="Sign In / Register"
+          icon="pi pi-user"
+          styleClass="w-full p-button-outlined"
+        ></p-button>
+      }
+
+      <p-button
+        routerLink="/booking"
+        (click)="mobileMenuOpen.set(false)"
+        label="Book Journey"
+        icon="pi pi-calendar-plus"
+        styleClass="w-full"
+      ></p-button>
+    </div>
+  </div>
+</p-drawer>

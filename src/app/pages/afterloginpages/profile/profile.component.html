@@ -1,0 +1,321 @@
+<div class="profile-page">
+  <!-- Profile Hero Banner -->
+  <section class="profile-hero">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="user-hero-card">
+        <div class="avatar-wrapper">
+          <img [src]="currentUser()?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'" [alt]="currentUser()?.name" class="user-avatar" />
+          <div class="tier-crown">
+            <i class="pi pi-shield"></i>
+          </div>
+        </div>
+
+        <div class="user-info">
+          <div class="flex align-items-center gap-2 flex-wrap">
+            <h1 class="user-name">{{ currentUser()?.name || 'Distinguished Traveler' }}</h1>
+            <p-tag [value]="currentUser()?.membershipTier || 'Black Diamond Elite'" severity="warn" styleClass="tier-badge uppercase font-semibold"></p-tag>
+          </div>
+          <p class="user-email flex align-items-center gap-2">
+            <i class="pi pi-envelope text-xs"></i>
+            {{ currentUser()?.email }}
+            <span class="dot-separator">•</span>
+            <i class="pi pi-map-marker text-xs"></i>
+            {{ currentUser()?.country || 'International Citizen' }}
+          </p>
+        </div>
+
+        <!-- VIP Stats -->
+        <div class="vip-stats">
+          <div class="stat-pill">
+            <span class="stat-val">{{ currentUser()?.rewardPoints?.toLocaleString() || '24,500' }}</span>
+            <span class="stat-lbl">Voyage Miles</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-pill">
+            <span class="stat-val">{{ bookings().length || 3 }}</span>
+            <span class="stat-lbl">Expeditions</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-pill">
+            <span class="stat-val">VIP 1</span>
+            <span class="stat-lbl">Priority Tier</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Profile Content -->
+  <div class="container profile-main-container">
+    <div class="profile-layout">
+      <!-- Navigation Sidebar -->
+      <aside class="profile-nav-card">
+        <div class="nav-menu">
+          <button 
+            type="button"
+            class="nav-tab-btn" 
+            [class.active]="activeTab() === 'dossier'"
+            (click)="activeTab.set('dossier')"
+          >
+            <i class="pi pi-user"></i>
+            <span>Personal Dossier</span>
+          </button>
+          <button 
+            type="button"
+            class="nav-tab-btn" 
+            [class.active]="activeTab() === 'bookings'"
+            (click)="activeTab.set('bookings')"
+          >
+            <i class="pi pi-compass"></i>
+            <span>My Expeditions</span>
+            <span class="badge-count">{{ bookings().length }}</span>
+          </button>
+          <button 
+            type="button"
+            class="nav-tab-btn" 
+            [class.active]="activeTab() === 'security'"
+            (click)="activeTab.set('security')"
+          >
+            <i class="pi pi-lock"></i>
+            <span>Password & Security</span>
+          </button>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="logout-btn" (click)="onLogout()">
+            <i class="pi pi-power-off"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Tab Content Area -->
+      <main class="profile-body-card">
+        <!-- Tab 1: Personal Dossier -->
+        @if (activeTab() === 'dossier') {
+          <div class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h2 class="pane-title">Personal Dossier</h2>
+                <p class="pane-subtitle">Manage your verified diplomatic & bespoke travel information</p>
+              </div>
+            </div>
+
+            <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="pane-form">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="prof-name">Full Name <span class="required">*</span></label>
+                  <input id="prof-name" pInputText formControlName="name" placeholder="Full Name" class="w-full" [class.ng-invalid]="isProfileInvalid('name')" />
+                  @if (isProfileInvalid('name')) {
+                    <small class="error-msg">Full name is required.</small>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-email">Email Address (Primary)</label>
+                  <input id="prof-email" pInputText formControlName="email" class="w-full bg-disabled" />
+                  <small class="help-text">Email address is bound to your VoyageCraft credentials.</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-phone">Direct Mobile / Concierge Contact <span class="required">*</span></label>
+                  <input id="prof-phone" pInputText formControlName="phone" placeholder="+1 (555) 000-0000" class="w-full" [class.ng-invalid]="isProfileInvalid('phone')" />
+                  @if (isProfileInvalid('phone')) {
+                    <small class="error-msg">Phone number is required for journey confirmations.</small>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-country">Country of Residence <span class="required">*</span></label>
+                  <input id="prof-country" pInputText formControlName="country" placeholder="e.g. Monaco, United States" class="w-full" [class.ng-invalid]="isProfileInvalid('country')" />
+                  @if (isProfileInvalid('country')) {
+                    <small class="error-msg">Country is required.</small>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-passport">Passport / National Document #</label>
+                  <input id="prof-passport" pInputText formControlName="passportNumber" placeholder="e.g. P984210492" class="w-full" />
+                  <small class="help-text">Encrypted and saved for VIP fast-track visa processing.</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="prof-avatar">Avatar Photo URL</label>
+                  <input id="prof-avatar" pInputText formControlName="avatar" placeholder="https://..." class="w-full" />
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <p-button
+                  type="submit"
+                  label="Save Dossier Changes"
+                  icon="pi pi-check"
+                  [loading]="savingProfile()"
+                  styleClass="p-button-primary px-4 py-2"
+                ></p-button>
+              </div>
+            </form>
+          </div>
+        }
+
+        <!-- Tab 2: My Expeditions -->
+        @if (activeTab() === 'bookings') {
+          <div class="tab-pane">
+            <div class="pane-header flex justify-content-between align-items-center">
+              <div>
+                <h2 class="pane-title">My Expeditions & Bookings</h2>
+                <p class="pane-subtitle">Private itineraries, chartered tours and reserved luxury escapes</p>
+              </div>
+              <p-button
+                routerLink="/packages"
+                label="Explore New Tours"
+                icon="pi pi-plus"
+                size="small"
+                styleClass="p-button-outlined"
+              ></p-button>
+            </div>
+
+            @if (loadingBookings()) {
+              <div class="loading-state">
+                <i class="pi pi-spin pi-spinner"></i>
+                <p>Retrieving reservations...</p>
+              </div>
+            } @else if (bookings().length === 0) {
+              <div class="empty-state">
+                <div class="empty-icon-wrap">
+                  <i class="pi pi-calendar-times"></i>
+                </div>
+                <h3 class="empty-title">No Active Bookings Found</h3>
+                <p class="empty-subtitle">
+                  You haven't reserved an expedition yet. Discover our private villas and private island getaways.
+                </p>
+                <p-button routerLink="/packages" label="Browse Packages" icon="pi pi-compass" styleClass="p-button-primary px-4 py-2 font-semibold shadow-2"></p-button>
+              </div>
+            } @else {
+              <div class="bookings-list flex flex-column gap-3">
+                @for (b of bookings(); track b.id) {
+                  <div class="booking-card">
+                    <div class="booking-header flex justify-content-between align-items-center">
+                      <div class="flex align-items-center gap-2">
+                        <span class="booking-code font-mono font-bold">{{ b.bookingCode }}</span>
+                        <p-tag [value]="b.bookingStatus" [severity]="b.bookingStatus === 'Confirmed' ? 'success' : (b.bookingStatus === 'Cancelled' ? 'danger' : 'warn')"></p-tag>
+                      </div>
+                      <span class="booking-amount">${{ b.totalAmount.toLocaleString() }}</span>
+                    </div>
+
+                    <div class="booking-body">
+                      <h4 class="booking-pkg-title">{{ b.packageTitle || b.destinationName || 'Private Expedition' }}</h4>
+                      <div class="booking-meta-grid">
+                        <div class="meta-item">
+                          <i class="pi pi-map-marker"></i>
+                          <span>{{ b.destinationName }}</span>
+                        </div>
+                        <div class="meta-item">
+                          <i class="pi pi-calendar"></i>
+                          <span>Travel Date: {{ b.travelDate }}</span>
+                        </div>
+                        <div class="meta-item">
+                          <i class="pi pi-users"></i>
+                          <span>{{ b.travelersCount }} Traveler(s)</span>
+                        </div>
+                        <div class="meta-item">
+                          <i class="pi pi-credit-card"></i>
+                          <span>Payment: {{ b.paymentStatus }} ({{ b.paymentMethod }})</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="booking-footer flex justify-content-between align-items-center pt-3">
+                      <span class="booking-date">Booked on {{ b.createdAt }}</span>
+                      <div class="flex gap-2">
+                        <p-button
+                          label="Concierge Support"
+                          icon="pi pi-comments"
+                          size="small"
+                          styleClass="p-button-text p-button-sm text-xs support-btn"
+                          [style]="{ color: '#2dd4bf' }"
+                          routerLink="/contact"
+                        ></p-button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Tab 3: Security & Password -->
+        @if (activeTab() === 'security') {
+          <div class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h2 class="pane-title">Password & Security</h2>
+                <p class="pane-subtitle">Keep your personal account and booking authorizations protected</p>
+              </div>
+            </div>
+
+            <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" class="pane-form max-w-28rem">
+              <div class="form-group mb-3">
+                <label class="form-label" for="sec-current">Current Password <span class="required">*</span></label>
+                <p-password
+                  id="sec-current"
+                  formControlName="currentPassword"
+                  [feedback]="false"
+                  [toggleMask]="true"
+                  styleClass="w-full"
+                  inputStyleClass="w-full"
+                  placeholder="Enter current password"
+                ></p-password>
+                @if (isPasswordInvalid('currentPassword')) {
+                  <small class="error-msg">Current password is required.</small>
+                }
+              </div>
+
+              <div class="form-group mb-3">
+                <label class="form-label" for="sec-new">New Password <span class="required">*</span></label>
+                <p-password
+                  id="sec-new"
+                  formControlName="newPassword"
+                  [feedback]="true"
+                  [toggleMask]="true"
+                  styleClass="w-full"
+                  inputStyleClass="w-full"
+                  placeholder="At least 6 characters"
+                ></p-password>
+                @if (isPasswordInvalid('newPassword')) {
+                  <small class="error-msg">Minimum 6 characters required.</small>
+                }
+              </div>
+
+              <div class="form-group mb-4">
+                <label class="form-label" for="sec-confirm">Confirm New Password <span class="required">*</span></label>
+                <p-password
+                  id="sec-confirm"
+                  formControlName="confirmPassword"
+                  [feedback]="false"
+                  [toggleMask]="true"
+                  styleClass="w-full"
+                  inputStyleClass="w-full"
+                  placeholder="Repeat new password"
+                ></p-password>
+                @if (isPasswordInvalid('confirmPassword')) {
+                  <small class="error-msg">Confirmation password is required.</small>
+                }
+              </div>
+
+              <p-button
+                type="submit"
+                label="Update Password"
+                icon="pi pi-shield"
+                [loading]="changingPassword()"
+                styleClass="p-button-primary px-4 py-2"
+              ></p-button>
+            </form>
+          </div>
+        }
+      </main>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<div class="auth-page flex align-items-center justify-content-center py-6 px-3">
+  <div class="auth-card p-5 border-round-2xl bg-white shadow-xl border-1 border-200 w-full max-w-28rem">
+    <div class="text-center mb-5">
+      <div class="logo-mark mx-auto mb-3">
+        <i class="pi pi-compass text-2xl text-white"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-900 m-0 mb-1">Join VoyageCraft</h2>
+      <p class="text-muted text-sm m-0">Private membership for discerning luxury travelers</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+      <div class="app-form-group">
+        <label class="app-form-label">Full Legal Name <span class="required-star">*</span></label>
+        <input pInputText type="text" formControlName="fullName" placeholder="e.g. Victoria Sterling" class="w-full" />
+        @if (isFieldInvalid('fullName')) {
+          <span class="app-form-error">
+            <i class="pi pi-exclamation-circle"></i> Full name is required.
+          </span>
+        }
+      </div>
+
+      <div class="app-form-group">
+        <label class="app-form-label">Email Address <span class="required-star">*</span></label>
+        <input pInputText type="email" formControlName="email" placeholder="name@domain.com" class="w-full" />
+        @if (isFieldInvalid('email')) {
+          <span class="app-form-error">
+            <i class="pi pi-exclamation-circle"></i>
+            @if (registerForm.get('email')?.hasError('required')) {
+              Email is required.
+            } @else if (registerForm.get('email')?.hasError('email')) {
+              Please enter a valid email address.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="app-form-group">
+        <label class="app-form-label">Direct Phone <span class="required-star">*</span></label>
+        <app-phone-input formControlName="phone"></app-phone-input>
+      </div>
+
+      <div class="app-form-group">
+        <label class="app-form-label">Create Password <span class="required-star">*</span></label>
+        <p-password
+          formControlName="password"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+        ></p-password>
+        @if (isFieldInvalid('password')) {
+          <span class="app-form-error">
+            <i class="pi pi-exclamation-circle"></i>
+            @if (registerForm.get('password')?.hasError('required')) {
+              Password is required.
+            } @else if (registerForm.get('password')?.hasError('minlength')) {
+              Password must be at least 8 characters.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="flex align-items-center gap-2 mb-4">
+        <p-checkbox formControlName="terms" [binary]="true" inputId="reg-terms"></p-checkbox>
+        <label for="reg-terms" class="text-xs text-secondary cursor-pointer">
+          I agree to the Membership Bylaws & Privacy Safeguards
+        </label>
+      </div>
+
+      <p-button
+        type="submit"
+        label="Submit Membership Request"
+        icon="pi pi-user-plus"
+        severity="primary"
+        [loading]="loading()"
+        styleClass="w-full p-button-lg shadow-1"
+      ></p-button>
+
+      <div class="text-center mt-4 pt-3 border-top-1 border-100 text-xs text-muted">
+        <span>Already hold membership? </span>
+        <a routerLink="/auth/login" class="text-teal-700 font-bold hover:underline">
+          Sign In
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+

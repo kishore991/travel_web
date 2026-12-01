@@ -1,0 +1,126 @@
+<div class="destinations-page">
+  <!-- Banner Header -->
+  <section class="page-banner">
+    <div class="banner-overlay"></div>
+    <div class="container banner-content">
+      <span class="banner-badge">Worldwide Escapes</span>
+      <h1 class="banner-title text-white">Explore Iconic Destinations</h1>
+      <p class="banner-desc">From volcanic Aegean calderas to sacred bamboo forests of Kyoto, discover our handpicked global retreats.</p>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar Section with PrimeNG -->
+  <section class="filters-section py-4">
+    <div class="container">
+      <div class="filter-card p-4 border-round-xl bg-white shadow-md border-1 border-200">
+        <div class="grid align-items-center">
+          <!-- PrimeNG Search Input -->
+          <div class="col-12 md:col-5">
+            <label class="block text-xs font-bold text-700 uppercase tracking-wider mb-2">Search Places</label>
+            <div class="p-input-icon-left w-full">
+              <input
+                pInputText
+                type="text"
+                [(ngModel)]="searchQuery"
+                (input)="applyFilters()"
+                placeholder="Search by destination name, country..."
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <!-- Category Select -->
+          <div class="col-12 sm:col-6 md:col-3">
+            <label class="block text-xs font-bold text-700 uppercase tracking-wider mb-2">Category</label>
+            <p-select
+              [(ngModel)]="selectedCategory"
+              (onChange)="applyFilters()"
+              [options]="categoryOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+            ></p-select>
+          </div>
+
+          <!-- Region Select -->
+          <div class="col-12 sm:col-6 md:col-3">
+            <label class="block text-xs font-bold text-700 uppercase tracking-wider mb-2">Region</label>
+            <p-select
+              [(ngModel)]="selectedRegion"
+              (onChange)="applyFilters()"
+              [options]="regionOptions"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+            ></p-select>
+          </div>
+
+          <!-- Reset Button -->
+          <div class="col-12 md:col-1 flex justify-content-end align-items-end mt-2 md:mt-0">
+            <p-button
+              (click)="resetFilters()"
+              icon="pi pi-refresh"
+              [outlined]="true"
+              severity="secondary"
+              pTooltip="Reset Filters"
+              styleClass="w-full md:w-auto"
+            ></p-button>
+          </div>
+        </div>
+
+        <!-- Filter Pills Bar -->
+        <div class="pills-row mt-3 pt-3 border-top-1 border-200 flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="flex align-items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold text-500 uppercase">Quick Filter:</span>
+            @for (cat of categoryOptions; track cat.value) {
+              <p-button
+                [label]="cat.label"
+                [size]="'small'"
+                [severity]="selectedCategory === cat.value ? 'primary' : 'secondary'"
+                [outlined]="selectedCategory !== cat.value"
+                (click)="setCategory(cat.value)"
+                styleClass="p-button-rounded text-xs py-1"
+              ></p-button>
+            }
+          </div>
+
+          <span class="text-sm font-semibold text-700">
+            Showing <strong class="text-900">{{ filteredDestinations().length }}</strong> of {{ destinations().length }} retreats
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destinations Grid Section -->
+  <section class="destinations-grid-section py-5">
+    <div class="container">
+      @if (loading()) {
+        <div class="flex flex-column align-items-center justify-content-center py-8">
+          <p-progressSpinner styleClass="w-4rem h-4rem" strokeWidth="4"></p-progressSpinner>
+          <p class="text-500 font-medium mt-3">Loading luxury destinations...</p>
+        </div>
+      } @else if (filteredDestinations().length > 0) {
+        <div class="grid">
+          @for (dest of filteredDestinations(); track dest.id) {
+            <div class="col-12 sm:col-6 lg:col-4 mb-4">
+              <app-destination-card [destination]="dest"></app-destination-card>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state text-center py-6 border-round-xl bg-white border-1 border-dashed border-300">
+          <i class="pi pi-map text-5xl text-400 mb-3"></i>
+          <h3 class="text-900 mb-2">No destinations match your filters</h3>
+          <p class="text-muted text-sm mb-4">Try clearing your search terms or selecting 'All Categories'.</p>
+          <p-button
+            label="Reset All Filters"
+            icon="pi pi-refresh"
+            (click)="resetFilters()"
+            severity="primary"
+          ></p-button>
+        </div>
+      }
+    </div>
+  </section>
+</div>
